@@ -1,56 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles, Code, Palette, TrendingUp, Layers, Zap, BarChart3, Search, Monitor, Megaphone, Smartphone, PenTool, ShoppingCart, ChevronRight, Play, AppWindow, Rocket, Paintbrush, Share2, Youtube, MessageCircle, Repeat, ShoppingBag, FileCode2, LayoutTemplate, Store, Globe, Wrench, FileText, MapPin, ScanSearch, Brush, Package, Building2, Plane, HeartPulse, GraduationCap, Clapperboard, Landmark, HandHeart, Truck, Factory, Wallet, Clock3, Car, Gamepad2, UtensilsCrossed, Scale, Trophy, Dumbbell, KeyRound, Bot, Database, Server, IndianRupee } from "lucide-react";
-import heroBackground from "@/assets/baner new.jpg";
+import { Sparkles, Code, Palette, TrendingUp, Layers, Zap, BarChart3, Search, Monitor, Megaphone, Smartphone, PenTool, ShoppingCart, ChevronRight, Play, AppWindow, Rocket, Paintbrush, Share2, Youtube, MessageCircle, Repeat, ShoppingBag, FileCode2, LayoutTemplate, Store, Globe, Wrench, FileText, MapPin, ScanSearch, Brush, Package, Building2, Plane, HeartPulse, GraduationCap, Clapperboard, Landmark, HandHeart, Truck, Factory, Wallet, Clock3, Car, Gamepad2, UtensilsCrossed, Scale, Trophy, Dumbbell, KeyRound, Bot, Database, Server, IndianRupee } from "lucide-react";
 import ContactForm from "@/components/ContactForm";
 import SeoHead from "@/components/SeoHead";
 import { useSectionReveal } from "@/hooks/use-section-reveal";
 import { homeClientLogos } from "@/lib/homeClientLogos";
-import { homeHeroSources } from "@/lib/homeHeroAssets";
-
-/* ---- Hero ---- */
-const Hero = () => (
-  <section className="relative isolate flex min-h-[510px] items-center justify-center overflow-hidden bg-black px-4 py-16 text-center sm:min-h-[540px] sm:px-6 sm:py-20 lg:min-h-[600px] lg:px-8 lg:py-24">
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-      <picture className="block h-full">
-        <source type="image/avif" media={homeHeroSources.mobile.media} srcSet={homeHeroSources.mobile.srcSet} sizes={homeHeroSources.mobile.sizes} />
-        <source type="image/avif" srcSet={homeHeroSources.wide.srcSet} sizes={homeHeroSources.wide.sizes} />
-        <img src={heroBackground} alt="" width={1200} height={800} fetchPriority="high" className="h-full w-full object-cover object-bottom" />
-      </picture>
-      <div className="absolute inset-0 bg-black/25" />
-    </div>
-    <div className="container-max">
-      <div className="mx-auto max-w-4xl">
-        <h1 className="text-balance text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl xl:text-6xl">
-          Digital Marketing Agency in Pune
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-foreground/90 sm:text-base">
-          We Build Websites, Generate Leads &amp; Scale Businesses. From our Loni Kalbhor base, we help businesses across Pune
-          connect website development, SEO, Google Ads and social media marketing around their goals.
-        </p>
-        <Link
-          to="/contact"
-          className="gradient-bg mt-7 inline-flex items-center gap-2 rounded-xl px-8 py-3.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          Get Free Strategy Call <ArrowRight size={18} />
-        </Link>
-      </div>
-
-      <dl className="mx-auto mt-8 grid max-w-lg grid-cols-3 gap-2 sm:gap-3 lg:mt-9">
-        {[
-          ["150+", "Clients"],
-          ["500+", "Projects"],
-          ["98%", "Retention"],
-        ].map(([value, label]) => (
-          <div key={label} className="flex flex-col gap-1">
-            <dt className="text-xs text-foreground/75">{label}</dt>
-            <dd className="order-first font-display text-2xl font-bold gradient-text-orange sm:text-3xl">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  </section>
-);
 
 /* ---- Service Tabs (like Promfly) ---- */
 const serviceTabs = [
@@ -347,7 +301,7 @@ const ClientLogoWall = () => {
   }, []);
 
   return (
-    <section className="py-12 border-y border-border bg-card/70 overflow-hidden">
+    <section id="home-clients" className="scroll-mt-[65px] sm:scroll-mt-[73px] py-12 border-y border-border bg-card overflow-hidden">
       <div className="container-max px-4 sm:px-6 lg:px-8 mb-6">
         <div className="flex items-center justify-between gap-4">
           <h2 className="font-display text-2xl sm:text-3xl font-bold">Brands That Trust Praavi</h2>
@@ -616,7 +570,6 @@ const Index = () => {
         canonicalPath="/"
         schema={localBusinessSchema}
       />
-      <Hero />
       <ClientLogoWall />
       <ServiceTabsSection />
       <LocalSeoContentSection />
