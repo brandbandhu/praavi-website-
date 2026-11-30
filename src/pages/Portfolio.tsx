@@ -5,13 +5,26 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, TrendingUp, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
+import { getPortfolioIndustries, portfolioIndustryLabels } from "@/lib/portfolioIndustries";
 import type { PortfolioItem } from "@/lib/portfolioStore";
 import { fetchPublishedPortfolioItems } from "@/lib/contentApi";
+import { cn } from "@/lib/utils";
+
+const allProjects = "All Projects";
 
 const PortfolioPage = () => {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-50px" });
   const [projects, setProjects] = useState<PortfolioItem[]>(usePublicData().portfolio ?? []);
+  const [selectedIndustry, setSelectedIndustry] = useState(allProjects);
+
+  const categorizedProjects = projects.map((project) => ({ project, industries: getPortfolioIndustries(project) }));
+  const activeIndustries = new Set(categorizedProjects.flatMap(({ industries }) => industries));
+  const industryFilters = [allProjects, ...portfolioIndustryLabels.filter((label) => activeIndustries.has(label))];
+  const activeFilter = activeIndustries.has(selectedIndustry) ? selectedIndustry : allProjects;
+  const visibleProjects = activeFilter === allProjects
+    ? categorizedProjects
+    : categorizedProjects.filter(({ industries }) => industries.includes(activeFilter));
 
   useEffect(() => {
     let mounted = true;
@@ -59,13 +72,38 @@ const PortfolioPage = () => {
 
       <section className="section-padding pt-8" ref={ref}>
         <div className="container-max">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.map((project, i) => (
+          {projects.length > 0 && (
+            <div className="mb-8 text-center">
+              <h2 id="portfolio-industry-heading" className="mb-3 text-sm font-semibold text-muted-foreground">Filter by industry</h2>
+              <div role="group" aria-labelledby="portfolio-industry-heading" className="flex flex-wrap justify-center gap-2">
+                {industryFilters.map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={activeFilter === label}
+                    aria-controls="portfolio-projects"
+                    onClick={() => setSelectedIndustry(label)}
+                    className={cn(
+                      "min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                      activeFilter === label
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-muted-foreground hover:border-primary/60 hover:text-foreground",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p role="status" className="sr-only">{visibleProjects.length} {visibleProjects.length === 1 ? "project" : "projects"} shown</p>
+            </div>
+          )}
+          <div id="portfolio-projects" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {visibleProjects.map(({ project }, i) => (
               <motion.article
                 key={project.id}
                 initial={{ opacity: 0, y: 30 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
+                transition={{ duration: 0.4, delay: Math.min(i, 5) * 0.08 }}
                 className="service-card overflow-hidden"
               >
                 <div className="-mx-6 -mt-6 h-44 mb-6 overflow-hidden">
