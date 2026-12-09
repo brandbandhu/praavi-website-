@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Layout from "@/components/Layout";
 import AppErrorBoundary from "@/components/AppErrorBoundary";
 import Index from "./pages/Index";
+import InternalRobots from "@/components/InternalRobots";
 import { ADMIN_DASHBOARD_PATH, ADMIN_LOGIN_PATH } from "./lib/adminRoutes";
 
 const ProtectedRoute = lazy(() => import("@/components/ProtectedRoute"));
@@ -26,6 +27,7 @@ const SocialMediaManagementService = lazy(() => import("./pages/SocialMediaManag
 const ShopifyDevelopmentService = lazy(() => import("./pages/ShopifyDevelopmentService"));
 const Portfolio = lazy(() => import("./pages/Portfolio"));
 const CaseStudies = lazy(() => import("./pages/CaseStudies"));
+const ProjectCaseStudy = lazy(() => import("./pages/ProjectCaseStudy"));
 const Clients = lazy(() => import("./pages/Clients"));
 const About = lazy(() => import("./pages/About"));
 const Team = lazy(() => import("./pages/Team"));
@@ -96,6 +98,7 @@ const AppRoutes = () => (
     <Route path="/services/:categorySlug/:serviceSlug" element={<SubServicePage />} />
     <Route path="/portfolio" element={<Portfolio />} />
     <Route path="/case-studies" element={<CaseStudies />} />
+    <Route path="/case-studies/:slug" element={<ProjectCaseStudy />} />
     <Route path="/clients" element={<Clients />} />
     <Route path="/about" element={<About />} />
     <Route path="/team" element={<Team />} />
@@ -170,6 +173,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <Sonner />
     <BrowserRouter>
+      <InternalRobots />
       <ScrollToTop />
       <AppShell />
     </BrowserRouter>

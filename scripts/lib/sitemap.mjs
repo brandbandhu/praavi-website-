@@ -1,17 +1,11 @@
 import { JSDOM } from "jsdom";
+import { isInternalRoute } from "../../src/lib/internalRoutes.mjs";
+import { editorialDate, sourceDate } from "../../src/lib/blogEditorial.mjs";
+export { sourceDate };
 
 export const SITE_URL = "https://www.praaviconsultants.in";
 const XML_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9";
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-export const sourceDate = (value) => {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value)) return undefined;
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return undefined;
-  const day = value.slice(0, 10);
-  if (new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) !== day) return undefined;
-  return value.length === 10 ? value : date.toISOString();
-};
 
 export const canonicalLocation = (route) => {
   if (typeof route !== "string" || !/^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$/.test(route)) {
@@ -59,7 +53,7 @@ export const blogEntry = (row) => {
   } catch {
     return undefined;
   }
-  return { loc, lastmod: sourceDate(row.updated_at) ?? sourceDate(row.published_at) };
+  return { loc, lastmod: editorialDate(row.slug, row.published_at, row.updated_at) ?? sourceDate(row.updated_at) ?? sourceDate(row.published_at) };
 };
 
 const noindex = (value) => /\b(?:noindex|none)\b/i.test(value ?? "");
@@ -135,6 +129,7 @@ export const validateSitemap = (xml, expectedEntries) => {
       const loc = node.querySelector("loc").textContent;
       const url = new URL(loc);
       const route = url.pathname;
+      if (isInternalRoute(route)) throw new Error(`Internal route must not appear in sitemap: ${loc}`);
       if (url.origin !== SITE_URL || url.search || url.hash || canonicalLocation(route) !== loc) throw new Error(`Invalid sitemap URL: ${loc}`);
       if (found.has(loc)) throw new Error(`Duplicate sitemap URL: ${loc}`);
       if (!expected.has(loc)) throw new Error(`Unexpected sitemap URL: ${loc}`);

@@ -1,3 +1,6 @@
+import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
+import { useLocation } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
@@ -30,10 +33,13 @@ const GoogleAdsSubServiceLayout = ({
   deliverables,
   process,
 }: GoogleAdsSubServiceLayoutProps) => {
+  const { pathname } = useLocation();
+  const canonicalPath = pathname.replace(/\/+$/, "");
   const highlightWord = title.replace(" Service", "");
 
   return (
     <>
+      <SeoHead title={`${title} | Praavi Consultants`} description={intro} canonicalPath={canonicalPath} />
       <PageHero
         tag={tag}
         title={title}
@@ -109,6 +115,7 @@ const GoogleAdsSubServiceLayout = ({
         </div>
       </section>
 
+      <ServiceAnswers path={canonicalPath} />
       <ContactForm />
     </>
   );

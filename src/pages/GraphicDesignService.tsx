@@ -1,3 +1,5 @@
+import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 import { Brush, Image as ImageIcon, LayoutTemplate, Package, PenTool, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
@@ -79,6 +81,7 @@ const processSteps = [
 const GraphicDesignServicePage = () => {
   return (
     <>
+      <SeoHead title="Graphic Design Services | Praavi Consultants" description="Creative designs that strengthen your brand identity and improve campaign performance." canonicalPath="/services/graphic-design" />
       <PageHero
         tag="Graphic Design Services"
         title="#1 Graphic Design Agency"
@@ -110,6 +113,7 @@ const GraphicDesignServicePage = () => {
 
       <section className="section-padding bg-card">
         <div className="container-max">
+          <h2 className="sr-only">Core graphic design services</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {coreCards.map((card) => (
               <article key={card.title} className="service-card">
@@ -174,6 +178,7 @@ const GraphicDesignServicePage = () => {
         </div>
       </section>
 
+      <ServiceAnswers path="/services/graphic-design" />
       <ContactForm />
     </>
   );

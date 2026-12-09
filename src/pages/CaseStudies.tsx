@@ -1,3 +1,4 @@
+import { usePublicData } from "@/lib/publicPrerender";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import {
@@ -5,33 +6,30 @@ import {
   BarChart3,
   CheckCircle2,
   Code2,
-  Image,
   MessageSquareQuote,
   TrendingUp,
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
+import DirectAnswer from "@/components/DirectAnswer";
 import ContactForm from "@/components/ContactForm";
 import SeoHead from "@/components/SeoHead";
 import { fetchPublishedCaseStudies } from "@/lib/contentApi";
-import { defaultCaseStudies, getCaseStudyItems, saveCaseStudyItems } from "@/lib/caseStudyStore";
+import { caseStudyPath, publicCaseStudies } from "@/lib/publicCaseStudies.mjs";
 
 const CaseStudiesPage = () => {
-  const [caseStudies, setCaseStudies] = useState(getCaseStudyItems());
+  const [caseStudies, setCaseStudies] = useState(usePublicData().caseStudies ?? []);
 
   useEffect(() => {
     let mounted = true;
     fetchPublishedCaseStudies()
       .then((liveCaseStudies) => {
         if (!mounted) return;
-        if (liveCaseStudies.length > 0) {
-          setCaseStudies(liveCaseStudies);
-          saveCaseStudyItems(liveCaseStudies);
-        }
+        setCaseStudies(liveCaseStudies);
       })
       .catch(() => {
-        setCaseStudies(getCaseStudyItems().length > 0 ? getCaseStudyItems() : defaultCaseStudies);
+        // Keep the published snapshot during a transient failure.
       });
 
     return () => {
@@ -53,6 +51,11 @@ const CaseStudiesPage = () => {
       justifySubtitle
     />
 
+    <DirectAnswer
+      question="What do Praavi's case studies explain?"
+      answer="Praavi's case studies describe the business challenge behind each selected project, the work delivered and the results reported for that client. Use them to understand how the team connects a website or campaign decision to a business goal and which measures were available to evaluate the work."
+      link={["/portfolio", "Browse the project portfolio by industry"]}
+    />
     <section className="py-10 border-b border-border bg-card/60">
       <div className="container-max px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -73,9 +76,22 @@ const CaseStudiesPage = () => {
 
     <section className="section-padding">
       <div className="container-max space-y-10">
+        <section aria-labelledby="selected-projects">
+          <h2 id="selected-projects" className="mb-5 font-display text-2xl font-bold">Selected website projects</h2>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {publicCaseStudies.map(study => (
+              <article key={study.slug} className="service-card">
+                <h3 className="mb-3 font-display text-xl font-semibold">
+                  <Link to={caseStudyPath(study.slug)} className="text-primary underline underline-offset-4">{study.title}</Link>
+                </h3>
+                <p className="text-muted-foreground">{study.overview}</p>
+              </article>
+            ))}
+          </div>
+        </section>
         {caseStudies.map((study, index) => (
           <motion.article
-            key={study.client}
+            key={study.id}
             initial={{ opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -92,22 +108,24 @@ const CaseStudiesPage = () => {
                 <div className="h-64 sm:h-72 lg:h-80 rounded-xl border border-border bg-secondary/60 overflow-hidden flex items-center justify-center p-5 sm:p-7">
                   <img
                     src={study.screenshot}
-                    alt={`${study.client} case study visual`}
+                    alt={study.screenshot === "/placeholder.svg" ? "" : `${study.client} project screenshot`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-border bg-secondary/60 p-4">
+                  {study.trafficGrowth && <div className="rounded-xl border border-border bg-secondary/60 p-4">
                     <BarChart3 size={18} className="text-primary mb-2" />
-                    <p className="text-xs text-muted-foreground">Traffic Growth</p>
+                    <p className="text-xs text-muted-foreground">Reported traffic growth</p>
                     <p className="text-lg font-semibold mt-1">{study.trafficGrowth}</p>
-                  </div>
-                  <div className="rounded-xl border border-border bg-secondary/60 p-4">
+                  </div>}
+                  {study.leadsGenerated && <div className="rounded-xl border border-border bg-secondary/60 p-4">
                     <Users size={18} className="text-primary mb-2" />
-                    <p className="text-xs text-muted-foreground">Leads Generated</p>
+                    <p className="text-xs text-muted-foreground">Reported enquiries</p>
                     <p className="text-lg font-semibold mt-1">{study.leadsGenerated}</p>
-                  </div>
+                  </div>}
                 </div>
               </div>
 
@@ -148,16 +166,11 @@ const CaseStudiesPage = () => {
                   </div>
                 </div>
 
-                <blockquote className="rounded-xl border border-border bg-secondary/60 p-4">
+                {study.testimonial && <blockquote className="rounded-xl border border-border bg-secondary/60 p-4">
                   <MessageSquareQuote size={20} className="text-primary mb-3" />
                   <p className="text-sm text-muted-foreground leading-relaxed text-justify">{study.testimonial}</p>
                   <footer className="text-xs text-primary mt-3">Client Testimonial</footer>
-                </blockquote>
-
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Image size={14} className="text-primary" />
-                  Screenshot section included for each case study
-                </div>
+                </blockquote>}
               </div>
             </div>
           </motion.article>

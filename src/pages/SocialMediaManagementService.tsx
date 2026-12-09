@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
 import ContactForm from "@/components/ContactForm";
 import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 
 const platforms = [
   { name: "Facebook", users: "2.9B+ users" },
@@ -73,6 +74,7 @@ const SocialMediaManagementServicePage = () => {
             </Link>
           </div>
 
+          <h2 className="sr-only">Social media platforms</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {platforms.map((platform) => (
               <article key={platform.name} className="service-card text-center">
@@ -179,6 +181,7 @@ const SocialMediaManagementServicePage = () => {
         </div>
       </section>
 
+      <ServiceAnswers path="/social-media-marketing" />
       <ContactForm />
     </>
   );

@@ -29,8 +29,11 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div className={`min-h-screen bg-background text-foreground ${isInnerPage ? "internal-page" : ""}`}>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-card focus:px-4 focus:py-3 focus:text-foreground">
+        Skip to main content
+      </a>
       {isInnerPage && header}
-      <main className="pb-20 lg:pb-0">
+      <main id="main-content" tabIndex={-1} className="pb-20 lg:pb-0">
         {!isInnerPage && (
           <>
             <ShopStory />

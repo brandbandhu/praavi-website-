@@ -1,3 +1,5 @@
+import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 import { BarChart3, CircleDollarSign, Target, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
@@ -72,6 +74,7 @@ const adServices = [
 const GoogleAdsServicePage = () => {
   return (
     <>
+      <SeoHead title="Google Ads Management Services | Praavi Consultants" description="Generate qualified leads and sales with data-driven Google Ads campaigns built for measurable ROI." canonicalPath="/services/google-ads" />
       <PageHero
         tag="Google Ads Services"
         title="#1 Google Ads Agency"
@@ -103,6 +106,7 @@ const GoogleAdsServicePage = () => {
 
       <section className="section-padding bg-card">
         <div className="container-max">
+          <h2 className="sr-only">Google Ads campaign capabilities</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {coreCards.map((card) => (
               <article key={card.title} className="service-card">
@@ -141,6 +145,7 @@ const GoogleAdsServicePage = () => {
         </div>
       </section>
 
+      <ServiceAnswers path="/services/google-ads" />
       <ContactForm />
     </>
   );

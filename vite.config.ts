@@ -3,8 +3,17 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import fs from "fs";
+import { internalSeoPlugin } from "./scripts/lib/internalSeo.mjs";
+import { aboutPagePlugin } from "./scripts/lib/aboutPage.mjs";
+import { blogPagesPlugin } from "./scripts/lib/blogPages.mjs";
+import { publicPagesPlugin } from "./scripts/lib/publicPages.mjs";
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  build: {
+    // The shared WhatsApp icon also needs a file URL in prerendered HTML.
+    assetsInlineLimit: file => file.replace(/\\/g, "/").endsWith("/src/assets/whatsapp.svg") ? false : undefined,
+  },
   server: {
     host: "::",
     port: 8080,
@@ -19,6 +28,9 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [
+    blogPagesPlugin(),
+    aboutPagePlugin(),
+    internalSeoPlugin(),
     react(),
     mode === "development" && componentTagger(),
     {
@@ -116,6 +128,7 @@ export default defineConfig(({ mode }) => ({
         });
       },
     },
+    publicPagesPlugin(),
   ].filter(Boolean),
   resolve: {
     alias: {

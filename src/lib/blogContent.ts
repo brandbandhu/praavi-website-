@@ -25,6 +25,22 @@ const isPlainListItem = (line: string) =>
 const plainListItem = (line: string) => isPlainListItem(line) ? line : undefined;
 
 const readTable = (lines: string[], index: number) => {
+  const pipeCells = (line: string) => line.startsWith("|") && line.endsWith("|")
+    ? line.slice(1, -1).split("|").map(cell => cell.trim()) : [];
+  const pipeColumns = pipeCells(lines[index]);
+  if (pipeColumns.length >= 2 && pipeColumns.every(Boolean)) {
+    const rows: string[][] = [];
+    let next = index + 1;
+    const separator = pipeCells(lines[next] ?? "");
+    if (separator.length === pipeColumns.length && separator.every(cell => /^:?-{3,}:?$/.test(cell))) next++;
+    for (; next < lines.length; next++) {
+      const cells = pipeCells(lines[next]);
+      if (cells.length !== pipeColumns.length || !cells.every(Boolean)) break;
+      rows.push(cells);
+    }
+    if (rows.length) return { columns: pipeColumns, rows, next };
+  }
+
   const columns = lines[index].split(/\t+/u).map((cell) => cell.trim());
   if (columns.length >= 2 && columns.every(Boolean)) {
     const rows: string[][] = [];

@@ -1,6 +1,9 @@
-import { useEffect } from "react";
+import { useContext, useEffect, useMemo } from "react";
+import { PublicRenderContext } from "@/lib/publicPrerender";
+import { buildPublicSchema } from "@/lib/aeo";
+import { canonicalUrl } from "@/lib/siteSchema.mjs";
 
-interface SeoHeadProps {
+export interface SeoHeadProps {
   title: string;
   description: string;
   canonicalPath?: string;
@@ -36,6 +39,16 @@ const SOCIAL_META_SELECTOR = 'meta[property^="og:"], meta[name^="og:"], meta[pro
 
 const readDefaultSocialMetadata = () => {
   const defaults = new Map<string, string>();
+  const initialDefaults = document.getElementById("seo-default-social");
+  if (initialDefaults) {
+    try {
+      const values = JSON.parse(initialDefaults.textContent ?? "");
+      for (const [key, value] of Object.entries(values)) {
+        if ((key.startsWith("og:") || key.startsWith("twitter:")) && key !== "twitter:site" && typeof value === "string") defaults.set(key, value);
+      }
+      if (defaults.size) return defaults;
+    } catch { /* Fall back to the current template if no valid snapshot exists. */ }
+  }
   document.querySelectorAll<HTMLMetaElement>(SOCIAL_META_SELECTOR).forEach((element) => {
     const key = element.getAttribute("property") ?? element.getAttribute("name")!;
     // No verified X handle is configured; article fields belong to the active page.
@@ -63,7 +76,9 @@ const socialImageUrl = (value?: string | null) => {
 };
 
 const upsertCanonical = (href: string) => {
-  let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  const [first, ...duplicates] = document.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]');
+  duplicates.forEach(element => element.remove());
+  let link = first;
   if (!link) {
     link = document.createElement("link");
     link.setAttribute("rel", "canonical");
@@ -73,10 +88,15 @@ const upsertCanonical = (href: string) => {
 };
 
 const SeoHead = ({ title, description, canonicalPath = "/", ogTitle, ogDescription, ogType = "website", ogImage, publishedTime, schema }: SeoHeadProps) => {
+  const resolvedSchema = useMemo(
+    () => schema ?? (ogType === "website" ? buildPublicSchema(canonicalPath, title, description) : undefined),
+    [schema, ogType, canonicalPath, title, description],
+  );
+  useContext(PublicRenderContext)?.capture?.({ title, description, canonicalPath, ogTitle, ogDescription, ogType, ogImage, publishedTime, schema: resolvedSchema });
   useEffect(() => {
     const defaults = readDefaultSocialMetadata();
     restoreSocialMetadata(defaults);
-    const canonical = `${SITE_URL}${canonicalPath === "/" ? "" : canonicalPath}`;
+    const canonical = canonicalUrl(canonicalPath);
     const image = socialImageUrl(ogImage === undefined ? PREVIEW_IMAGE_URL : ogImage);
     document.title = title;
     upsertMeta("name", "description", description);
@@ -102,11 +122,11 @@ const SeoHead = ({ title, description, canonicalPath = "/", ogTitle, ogDescripti
       existing.remove();
     }
 
-    if (schema) {
+    if (resolvedSchema) {
       const script = document.createElement("script");
       script.id = schemaId;
       script.type = "application/ld+json";
-      script.text = JSON.stringify(schema);
+      script.text = JSON.stringify(resolvedSchema);
       document.head.appendChild(script);
     }
 
@@ -117,7 +137,7 @@ const SeoHead = ({ title, description, canonicalPath = "/", ogTitle, ogDescripti
         current.remove();
       }
     };
-  }, [canonicalPath, description, ogDescription, ogTitle, ogType, ogImage, publishedTime, schema, title]);
+  }, [canonicalPath, description, ogDescription, ogTitle, ogType, ogImage, publishedTime, resolvedSchema, title]);
 
   return null;
 };

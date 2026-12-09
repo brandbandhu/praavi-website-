@@ -1,7 +1,10 @@
+# Googlebot, Bingbot, OAI-SearchBot and PerplexityBot inherit this group.
+# Search access and model training are separate policies.
 User-agent: *
 Allow: /
 
-# Prevent indexing of private/admin and conversion-only pages.
+# Keep the production admin and conversion crawl restrictions.
+# Internal routes also use HTML and HTTP noindex.
 Disallow: /admin
 Disallow: /admin/
 Disallow: /my_praavi_consultant_pc_admin_yes

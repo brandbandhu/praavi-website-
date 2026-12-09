@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv } from "vite";
 import { resolveSupabaseConfig } from "../src/lib/supabaseConfig.mjs";
+import { isInternalRoute } from "../src/lib/internalRoutes.mjs";
+import { caseStudyPath, publicCaseStudies } from "../src/lib/publicCaseStudies.mjs";
 import { SITE_URL, blogEntry, buildSitemapXml, canonicalLocation, checkIndexableEntries, fetchAllPublishedBlogs, validateSitemap } from "./lib/sitemap.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -17,7 +19,6 @@ const staticRoutes = [
   "/career",
   "/clients",
   "/contact",
-  "/diwali-wishes",
   "/industries/hospitals",
   "/industries/manufacturers",
   "/industries/real-estate",
@@ -69,6 +70,7 @@ const main = async () => {
   }
   const candidates = new Map();
   for (const route of [...staticRoutes, ...subServiceRoutes]) {
+    if (isInternalRoute(route)) continue;
     const loc = canonicalLocation(route);
     candidates.set(loc, { loc });
   }
@@ -82,6 +84,10 @@ const main = async () => {
     if (!previous || (entry.lastmod && (!previous.lastmod || entry.lastmod > previous.lastmod))) candidates.set(entry.loc, entry);
   }
   const { included, excluded } = await checkIndexableEntries([...candidates.values()]);
+  // These pages ship with this build. The artifact checker verifies their
+  // routes, canonical URLs and links before the sitemap can be released.
+  included.push(...publicCaseStudies.map(({ slug }) => ({ loc: canonicalLocation(caseStudyPath(slug)) })));
+  included.sort((a, b) => a.loc.localeCompare(b.loc));
   for (const entry of excluded) console.log("Excluded " + entry.loc + ": " + entry.reason);
   const sitemapXml = buildSitemapXml(included);
   const count = validateSitemap(sitemapXml, included);

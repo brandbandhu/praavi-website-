@@ -1,7 +1,10 @@
 import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
+import PageBreadcrumbs from "./PageBreadcrumbs";
+import { PUBLIC_ALIASES } from "@/lib/publicUrl.mjs";
 
 interface PageHeroProps {
+  breadcrumbLabel?: string;
   tag?: string;
   title: string;
   highlightWord?: string;
@@ -12,19 +15,8 @@ interface PageHeroProps {
   ctaHref?: string;
 }
 
-const PageHero = ({ tag, title, highlightWord, subtitle, justifySubtitle }: PageHeroProps) => {
-  const location = useLocation();
-
-  const breadcrumbItems = location.pathname
-    .split("/")
-    .filter(Boolean)
-    .map((segment, index, arr) => {
-      const href = `/${arr.slice(0, index + 1).join("/")}`;
-      const label = segment
-        .replace(/-/g, " ")
-        .replace(/\b\w/g, (char) => char.toUpperCase());
-      return { href, label };
-    });
+const PageHero = ({ tag, title, highlightWord, subtitle, justifySubtitle, breadcrumbLabel }: PageHeroProps) => {
+  const path = useLocation().pathname.replace(/\/+$/, "") || "/";
 
   // Split title to highlight a word
   let beforeHighlight = title;
@@ -42,38 +34,7 @@ const PageHero = ({ tag, title, highlightWord, subtitle, justifySubtitle }: Page
       <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-[34rem] h-[34rem] rounded-full bg-primary/10 blur-[140px] pointer-events-none" />
       <div className="absolute top-10 right-10 w-56 h-56 rounded-full bg-accent/10 blur-[120px] pointer-events-none" />
       <div className="relative z-10 container-max px-4 sm:px-6 lg:px-8">
-        {breadcrumbItems.length > 0 && (
-          <motion.nav
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            aria-label="Breadcrumb"
-            className="mb-4"
-          >
-            <ol className="inline-flex flex-wrap items-center gap-2 text-xs sm:text-sm text-muted-foreground">
-              <li>
-                <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Home
-                </Link>
-              </li>
-              {breadcrumbItems.map((item, index) => {
-                const isLast = index === breadcrumbItems.length - 1;
-                return (
-                  <li key={item.href} className="inline-flex items-center gap-2">
-                    <span className="text-muted-foreground/50">/</span>
-                    {isLast ? (
-                      <span className="text-primary font-medium">{item.label}</span>
-                    ) : (
-                      <Link to={item.href} className="text-muted-foreground hover:text-foreground transition-colors">
-                        {item.label}
-                      </Link>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </motion.nav>
-        )}
+        <PageBreadcrumbs path={PUBLIC_ALIASES[path] ?? path} label={breadcrumbLabel} />
 
         {tag && (
           <motion.p

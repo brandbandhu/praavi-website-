@@ -5,8 +5,13 @@ import { getBlogPostBySlug, type BlogPost } from "@/lib/blogStore";
 import { fetchPublishedBlogPostBySlug } from "@/lib/contentApi";
 import SeoHead from "@/components/SeoHead";
 import { buildBlogPostingSchema } from "@/lib/blogSchema";
+import { readPrerenderedBlogPost } from "@/lib/blogPrerender";
 import BlogInlineLinks from "@/components/BlogInlineLinks";
 import { parseBlogContent } from "@/lib/blogContent";
+import { getBlogEditorial } from "@/lib/blogAnswers";
+import { companyName } from "@/lib/siteSchema.mjs";
+import { FaqSection } from "@/components/FaqSection";
+import PageBreadcrumbs from "@/components/PageBreadcrumbs";
 
 const BlogArticleBody = ({ content }: { content: string }) => (
   <div data-blog-content className="space-y-4 break-words text-base leading-7 text-foreground/90 sm:leading-8">
@@ -54,8 +59,9 @@ const BlogArticleBody = ({ content }: { content: string }) => (
 
 const BlogPostPage = () => {
   const { slug } = useParams();
-  const [post, setPost] = useState<BlogPost | undefined>(slug ? getBlogPostBySlug(slug) : undefined);
-  const [loading, setLoading] = useState(!!slug);
+  const initialPost = readPrerenderedBlogPost(slug);
+  const [post, setPost] = useState<BlogPost | undefined>(initialPost ?? (slug ? getBlogPostBySlug(slug) : undefined));
+  const [loading, setLoading] = useState(!!slug && !initialPost);
 
   useEffect(() => {
     if (!slug) {
@@ -64,8 +70,9 @@ const BlogPostPage = () => {
     }
 
     let mounted = true;
-    setLoading(true);
-    setPost(getBlogPostBySlug(slug));
+    const prerendered = readPrerenderedBlogPost(slug);
+    setLoading(!prerendered);
+    setPost(prerendered ?? getBlogPostBySlug(slug));
     fetchPublishedBlogPostBySlug(slug)
       .then((livePost) => {
         if (!mounted) return;
@@ -114,6 +121,8 @@ const BlogPostPage = () => {
 
 export const BlogPostContent = ({ post }: { post: BlogPost }) => {
   const schema = buildBlogPostingSchema(post);
+  const editorial = getBlogEditorial(post);
+  const updated = typeof schema.dateModified === "string" && schema.dateModified !== schema.datePublished ? schema.dateModified : undefined;
 
   return (
     <>
@@ -129,9 +138,10 @@ export const BlogPostContent = ({ post }: { post: BlogPost }) => {
       />
       <section className="section-padding">
         <article className="mx-auto max-w-3xl rounded-2xl border border-border bg-card px-4 py-5 sm:p-8 lg:p-10">
+          <PageBreadcrumbs path={`/blog/${post.slug}`} label={post.title} />
           <img
             src={post.imageUrl}
-            alt={`${post.title} - website development company in Pune`}
+            alt=""
             className="mb-6 aspect-video w-full rounded-xl object-cover"
             onError={(e) => {
               e.currentTarget.src = "/placeholder.svg";
@@ -140,18 +150,55 @@ export const BlogPostContent = ({ post }: { post: BlogPost }) => {
           <p className="text-xs text-muted-foreground mb-3">{post.category}</p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight mb-4">{post.title}</h1>
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground mb-6">
+            <Link to="/about" className="underline underline-offset-4">{companyName}</Link>
             <span className="inline-flex items-center gap-2">
-              <Calendar size={14} className="text-primary" />
-              {post.date}
+              <Calendar size={14} aria-hidden="true" className="text-primary" />
+              {typeof schema.datePublished === "string" ? <time dateTime={schema.datePublished}>{post.date}</time> : post.date}
             </span>
             <span className="inline-flex items-center gap-2">
               <Clock size={14} className="text-primary" />
               {post.readTime}
             </span>
+            {updated && (
+              <span>
+                Updated <time dateTime={updated}>{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(updated))}</time>
+              </span>
+            )}
           </div>
 
-          <p className="mb-6 border-b border-border pb-5 text-justify text-base leading-7 text-muted-foreground sm:text-lg">{post.excerpt}</p>
-          <BlogArticleBody content={post.content} />
+          {editorial ? (
+            <section className="mb-6 border-b border-border pb-5">
+              <h2 className="mb-2 font-display text-xl font-semibold">{editorial.summary[0]}</h2>
+              <p className="leading-7 text-muted-foreground sm:text-lg">{editorial.summary[1]}</p>
+            </section>
+          ) : (
+            <p className="mb-6 border-b border-border pb-5 text-justify text-base leading-7 text-muted-foreground sm:text-lg">{post.excerpt}</p>
+          )}
+          <BlogArticleBody content={editorial?.body ?? post.content} />
+          {editorial?.steps && (
+            <section className="mt-8">
+              <h2 className="mb-3 font-display text-xl font-semibold">{editorial.checklistTitle ?? "What should you check before and after launch?"}</h2>
+              <ol className="list-decimal space-y-2 pl-6 leading-7 text-muted-foreground">
+                {editorial.steps.map((step) => <li key={step}>{step}</li>)}
+              </ol>
+            </section>
+          )}
+          {editorial?.questions && <div className="mt-8"><FaqSection questions={editorial.questions} /></div>}
+          {editorial?.references && (
+            <section className="mt-8">
+              <h2 className="mb-3 font-display text-xl font-semibold">References</h2>
+              <ul className="list-disc space-y-2 pl-5">
+                {editorial.references.map(([href, label]) => (
+                  <li key={href}><a href={href} className="text-primary underline underline-offset-4">{label}</a></li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {editorial && (
+            <Link to={editorial.related[0]} className="mt-6 inline-block text-sm font-semibold text-primary underline underline-offset-4">
+              {editorial.related[1]}
+            </Link>
+          )}
 
           <div className="mt-8">
             <Link to="/blog" className="text-sm text-primary hover:underline">

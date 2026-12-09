@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import ContactForm from "@/components/ContactForm";
 import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 import { industryPages } from "@/lib/growthPages";
 
 const IndustryPage = () => {
@@ -59,6 +60,7 @@ const IndustryPage = () => {
           </div>
         </div>
       </section>
+      <ServiceAnswers path={`/industries/${page.slug}`} />
       <ContactForm />
     </>
   );

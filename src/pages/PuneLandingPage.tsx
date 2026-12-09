@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, MapPin } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import ContactForm from "@/components/ContactForm";
 import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 import { puneLandingPages } from "@/lib/growthPages";
 
 const PuneLandingPage = () => {
@@ -57,6 +58,7 @@ const PuneLandingPage = () => {
           </div>
         </div>
       </section>
+      <ServiceAnswers path={`/pune/${page.slug}`} />
       <ContactForm />
     </>
   );

@@ -12,12 +12,12 @@ vi.mock("@/lib/contentApi", () => ({ fetchPublishedBlogPostBySlug: mocks.fetchPo
 // Metadata read from an existing published article; no invented modification date.
 const article: BlogPost = {
   id: "fixture",
-  slug: "website-maintenance-checklist-for-business-owners",
+  slug: "maintenance-checklist-fixture",
   title: "Website Maintenance Checklist for Business Owners",
   excerpt: "A well-maintained website ensures better performance, stronger security, improved SEO, and a seamless user experience. Use this comprehensive website maintenance checklist to keep your business website running smoothly all year round.",
   imageUrl: "https://media.praaviconsultants.in/uploads/blogs/1785296780-0d53a5aace0cb44c.webp",
   publishedAt: "2026-07-29T03:46:22.697+00:00",
-  content: "Test body",
+  content: "Intro paragraph\n1. First Section\n2. Second Section\nFinal paragraph",
   category: "Test",
   readTime: "5 min read",
   date: "Jul 29, 2026",
@@ -48,8 +48,8 @@ describe("BlogPosting metadata", () => {
       image: article.imageUrl,
       datePublished: "2026-07-29T03:46:22.697Z",
       mainEntityOfPage: { "@id": `https://www.praaviconsultants.in/blog/${article.slug}` },
-      author: { "@type": "Organization", name: "Praavi Consultants" },
-      publisher: { name: "Praavi Consultants", logo: { "@type": "ImageObject" } },
+      author: { "@id": "https://www.praaviconsultants.in/#organization" },
+      publisher: { "@id": "https://www.praaviconsultants.in/#organization", name: "Praavi Consultants", logo: { "@type": "ImageObject" } },
     });
     expect(schema).not.toHaveProperty("dateModified");
     expect(buildBlogPostingSchema({ ...article, modifiedAt: "2026-07-30T10:20:00+05:30" }))
@@ -100,7 +100,11 @@ describe("blog schema lifecycle", () => {
       </StrictMode>,
     );
     await screen.findByRole("heading", { level: 1, name: article.title });
-    expect(scriptCount()).toBe(1);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent))
+      .toEqual(["1. First Section", "2. Second Section"]);
+    expect(screen.getByText("Intro paragraph").tagName).toBe("P");
+    await waitFor(() => expect(scriptCount()).toBe(1));
     expect(readSchema().headline).toBe(article.title);
     expect(document.querySelector('meta[property="og:type"]')?.getAttribute("content")).toBe("article");
     expect(document.querySelector('meta[property="og:title"]')?.getAttribute("content")).toBe(article.title);
@@ -108,7 +112,7 @@ describe("blog schema lifecycle", () => {
     expect(document.querySelector('meta[property="article:published_time"]')?.getAttribute("content")).toBe("2026-07-29T03:46:22.697Z");
     act(() => navigate!(`/blog/${second.slug}`));
     await screen.findByRole("heading", { level: 1, name: second.title });
-    expect(scriptCount()).toBe(1);
+    await waitFor(() => expect(scriptCount()).toBe(1));
     expect(readSchema().mainEntityOfPage["@id"]).toBe(`https://www.praaviconsultants.in/blog/${second.slug}`);
     expect(document.querySelector('meta[property="og:title"]')?.getAttribute("content")).toBe(second.title);
     expect(document.querySelector('meta[name="twitter:description"]')?.getAttribute("content")).toBe(second.excerpt);
@@ -126,7 +130,7 @@ describe("blog schema lifecycle", () => {
     expect(scriptCount()).toBe(0);
     act(() => navigate!(`/blog/${article.slug}`));
     await screen.findByRole("heading", { level: 1, name: article.title });
-    expect(scriptCount()).toBe(1);
+    await waitFor(() => expect(scriptCount()).toBe(1));
     act(() => navigate!("/blog"));
     expect(scriptCount()).toBe(0);
     view.unmount();
