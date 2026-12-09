@@ -7,6 +7,7 @@ import ContactForm from "@/components/ContactForm";
 import aboutImage from "@/assets/about.png";
 import SeoHead from "@/components/SeoHead";
 import { ABOUT_SEO } from "@/lib/aboutSeo.mjs";
+import { companyDescription } from "@/lib/siteSchema.mjs";
 
 const values = [
   { icon: Target, title: "Data-Driven", desc: "Every decision backed by analytics and measurable outcomes." },
@@ -49,7 +50,7 @@ const AboutPage = () => {
             >
               <img
                 src={aboutImage}
-                alt="Praavi Consultants team - digital marketing agency in Pune"
+                alt="Praavi Consultants team"
                 className="w-full h-full object-cover"
               />
             </motion.div>
@@ -63,20 +64,17 @@ const AboutPage = () => {
                 About <span className="gradient-text">Praavi Consultants</span>
               </h2>
               <h3 className="text-lg font-semibold text-foreground mb-4">
-                India's Best Digital Marketing & Web Development Agency
+                Web development and digital marketing from Pune
               </h3>
 
               <div className="space-y-4 text-sm text-muted-foreground leading-relaxed">
-                <p>
-                  We're committed to delivering the <strong className="text-foreground">Best Digital Marketing Services</strong> for your business.
-                  Praavi Consultants is your complete digital marketing and web development agency, ready to provide{" "}
-                  <span className="text-accent">SEO, social media marketing, Google Ads, and web development services</span> tailored to your business needs.
-                </p>
+                <p>{companyDescription}</p>
                 <p>
                   We are dedicated to creating a <strong className="text-foreground">strong visual identity</strong> for your brand, ensuring your online presence is engaging, professional, and results-driven.
                 </p>
                 <p>
-                  We give wings to your business through <strong className="text-foreground">custom web design, digital marketing strategies</strong> crafted for maximum impact.
+                  Meet <Link to="/team" className="text-primary underline underline-offset-4">the founder and delivery leadership</Link> or
+                  see <Link to="/case-studies" className="text-primary underline underline-offset-4">examples of the work Praavi has delivered</Link>.
                 </p>
               </div>
 

@@ -1,4 +1,5 @@
 import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 import { BarChart3, Image, Layers3, Target, Video } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
@@ -157,6 +158,7 @@ const FacebookAdsServicePage = () => {
         </div>
       </section>
 
+      <ServiceAnswers path="/services/social-ads/facebook-ads" />
       <ContactForm />
     </>
   );

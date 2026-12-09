@@ -40,7 +40,9 @@ it("public client navigation replaces initial metadata and removes stale article
   expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
   expect(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe("https://www.praaviconsultants.in/services");
   expect(document.querySelector('meta[name="twitter:site"]')).toBeNull();
-  expect(document.getElementById("seo-json-ld")).toBeNull();
+  const schemas = document.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]');
+  expect(schemas).toHaveLength(1);
+  expect(JSON.parse(schemas[0].text)["@graph"].map((node: { "@type": string }) => node["@type"])).toEqual(["BreadcrumbList", "FAQPage"]);
   for (const key of ["og:type", "og:title", "og:description", "og:url", "twitter:card"]) expect(document.querySelectorAll(`meta[property="${key}"],meta[name="${key}"]`)).toHaveLength(1);
   expect(document.querySelector<HTMLMetaElement>('meta[property="og:type"]')?.content).toBe("website");
 });

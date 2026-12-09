@@ -1,5 +1,19 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "feat/praavi-aeo-geo": false
+    }
+  },
+  "functions": {
+    "api/public-blog-fallback.js": {
+      "includeFiles": "dist/{404,blog-fallback}.html"
+    }
+  },
   "routes": [
+    {
+      "src": "/",
+      "dest": "/index.html"
+    },
     {
       "src": "/public-pages/(.*)\\.html",
       "status": 308,
@@ -8,7 +22,7 @@
       }
     },
     {
-      "src": "/(services(?:/[a-z0-9-]+){0,2}|website-development|seo-services|social-media-marketing|portfolio|case-studies|clients|team|ai-solutions|industries/[a-z0-9-]+|pune/[a-z0-9-]+|career|blog|contact)/?",
+      "src": "/(services(?:/[a-z0-9-]+){0,2}|website-development|seo-services|social-media-marketing|portfolio|case-studies(?:/[a-z0-9-]+)?|clients|team|ai-solutions|industries/[a-z0-9-]+|pune/[a-z0-9-]+|career|blog|contact)/?",
       "dest": "/public-pages/$1.html",
       "check": true
     },
@@ -58,6 +72,10 @@
       "dest": "/june-offer/index.html"
     },
     {
+      "src": "/thank-you/?",
+      "dest": "/thank-you/index.html"
+    },
+    {
       "src": "/internal/quote-tool/myadmin/?",
       "dest": "/internal/quote-tool/myadmin/index.html"
     },
@@ -85,8 +103,16 @@
       "dest": "/internal-app.html"
     },
     {
+      "src": "/blog/([a-z0-9]+(?:-[a-z0-9]+)*)/?",
+      "headers": {
+        "X-Robots-Tag": "noindex, follow"
+      },
+      "dest": "/api/public-blog-fallback.js?slug=$1"
+    },
+    {
       "src": "/(.*)",
-      "dest": "/"
+      "status": 404,
+      "dest": "/404.html"
     }
   ],
   "proxy": {

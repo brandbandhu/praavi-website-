@@ -27,6 +27,7 @@ import SocialMediaManagementService from "./pages/SocialMediaManagementService";
 import ShopifyDevelopmentService from "./pages/ShopifyDevelopmentService";
 import Portfolio from "./pages/Portfolio";
 import CaseStudies from "./pages/CaseStudies";
+import ProjectCaseStudy from "./pages/ProjectCaseStudy";
 import Clients from "./pages/Clients";
 import About from "./pages/About";
 import Team from "./pages/Team";
@@ -96,6 +97,7 @@ const AppRoutes = () => (
     <Route path="/services/:categorySlug/:serviceSlug" element={<SubServicePage />} />
     <Route path="/portfolio" element={<Portfolio />} />
     <Route path="/case-studies" element={<CaseStudies />} />
+    <Route path="/case-studies/:slug" element={<ProjectCaseStudy />} />
     <Route path="/clients" element={<Clients />} />
     <Route path="/about" element={<About />} />
     <Route path="/team" element={<Team />} />

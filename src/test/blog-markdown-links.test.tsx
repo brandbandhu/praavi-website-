@@ -64,7 +64,7 @@ it("groups legacy and marked points into readable lists while preserving heading
   expect(view.getAllByRole("heading", { level: 2 }).map((node) => node.textContent))
     .toEqual(["What Is SEO?", "Campaign setup", "Conclusion"]);
   expect(view.getByRole("heading", { level: 3 }).textContent).toBe("Launch checks");
-  expect(view.getAllByRole("list").map((list) => [...list.children].map((item) => item.textContent)))
+  expect([...view.container.querySelectorAll("[data-blog-content] ul")].map((list) => [...list.children].map((item) => item.textContent)))
     .toEqual([
       ["Keyword research", "Technical SEO", "Internal linking"],
       ["Define your goals", "Identify your audience"],

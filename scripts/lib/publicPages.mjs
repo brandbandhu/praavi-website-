@@ -1,17 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createServer } from "vite";
+import { createServer, loadEnv } from "vite";
 import { JSDOM } from "jsdom";
 import { builtAssetMarkup } from "./aboutPage.mjs";
 import { SITE_URL } from "./sitemap.mjs";
 import { isInternalRoute } from "../../src/lib/internalRoutes.mjs";
+import { blogFallbackStatus, blogSlugFromPath } from "../../src/lib/publishedBlogRoute.mjs";
 
-export const PUBLIC_ALIASES = {
-  "/services/website-development": "/website-development",
-  "/services/seo": "/seo-services",
-  "/services/social-media-management": "/social-media-marketing",
-  "/services/social-media-marketing": "/social-media-marketing",
-};
+import { PUBLIC_ALIASES } from "../../src/lib/publicUrl.mjs";
+export { PUBLIC_ALIASES };
 export const publicPaths = (xml) => {
   const dom = new JSDOM(xml, { contentType: "application/xml" });
   try {
@@ -65,18 +62,52 @@ export const publicHtml = (template, { seo, markup }, pathname, data = {}) => {
   } finally { dom.window.close(); }
 };
 
+const fallbackHtml = (template, markup, title) => {
+  const dom = new JSDOM(template);
+  try {
+    const d = dom.window.document;
+    d.title = title;
+    for (const node of d.querySelectorAll('link[rel="canonical"], meta[name="description"], meta[name="robots"], meta[property^="og:"], meta[name^="twitter:"], script[type="application/ld+json"]')) node.remove();
+    const robots = d.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex, follow";
+    d.head.appendChild(robots);
+    if (markup) {
+      d.querySelectorAll('script[type="module"],link[rel="modulepreload"]').forEach(node => node.remove());
+      d.getElementById("root").innerHTML = markup;
+    }
+    return dom.serialize();
+  } finally { dom.window.close(); }
+};
+
 export const publicPagesPlugin = () => {
   let config;
   return {
     name: "public-page-prerender",
     configResolved(resolved) { config = resolved; },
     configurePreviewServer(server) {
-      server.middlewares.use((req, res, next) => {
+      const env = loadEnv("production", server.config.root, "VITE_");
+      server.middlewares.use(async (req, res, next) => {
         const pathname = new URL(req.url ?? "/", "http://localhost").pathname.replace(/\/$/, "") || "/";
-        if (isInternalRoute(pathname) || !/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$/.test(pathname)) return next();
-        const file = path.join(server.config.root, server.config.build.outDir, publicAsset(pathname));
-        if (!fs.existsSync(file)) return next();
-        res.setHeader("Content-Type", "text/html; charset=utf-8"); res.end(fs.readFileSync(file, "utf8"));
+        if (isInternalRoute(pathname) || /^(?:\/api(?:\/|$)|\/(?:assets|shop-story)\/)/.test(pathname)) return next();
+        const dist = path.resolve(server.config.root, server.config.build.outDir);
+        const route = /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$/.test(pathname) && path.join(dist, publicAsset(pathname));
+        if (route && fs.existsSync(route)) {
+          res.setHeader("Content-Type", "text/html; charset=utf-8");
+          return res.end(fs.readFileSync(route, "utf8"));
+        }
+        if (pathname.includes(".") || ["/june-offer", "/landing", "/thank-you"].includes(pathname)) return next();
+        const blog = blogSlugFromPath(pathname);
+        if (blog && fs.existsSync(path.join(dist, "blog", `${blog}.html`))) return next();
+        if (!fs.existsSync(path.join(dist, "404.html"))) return next();
+        const status = blog ? await blogFallbackStatus(blog, env) : 404;
+        const fallback = path.join(dist, status === 404 ? "404.html" : "blog-fallback.html");
+        if (!fs.existsSync(fallback)) return next();
+        res.statusCode = status;
+        if (status === 503) res.setHeader("Retry-After", "60");
+        res.setHeader("X-Robots-Tag", "noindex, follow");
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        return res.end(fs.readFileSync(fallback, "utf8"));
       });
     },
     generateBundle: {
@@ -86,7 +117,7 @@ export const publicPagesPlugin = () => {
         const paths = [...publicPaths(fs.readFileSync(path.join(config.root, "public/sitemap.xml"), "utf8")), ...Object.keys(PUBLIC_ALIASES)];
         const renderer = await createServer({ root: config.root, configFile: false, mode: "production", resolve: { alias: { "@": path.join(config.root, "src") } }, esbuild: { jsx: "automatic" }, server: { middlewareMode: true, hmr: false } });
         try {
-          const { renderPublic, loadPublicData } = await renderer.ssrLoadModule("/src/entry-public.tsx");
+          const { renderPublic, loadPublicData, renderNotFound } = await renderer.ssrLoadModule("/src/entry-public.tsx");
           const data = await loadPublicData();
           const titles = new Set(), descriptions = new Set();
           let home;
@@ -103,6 +134,9 @@ export const publicPagesPlugin = () => {
             else this.emitFile({ type: "asset", fileName: publicAsset(pathname), source: html });
           }
           // Run last: About, blog and internal shells must retain the original template.
+          this.emitFile({ type: "asset", fileName: "404.html", source: fallbackHtml(template, renderNotFound(), "Page not found | Praavi Consultants") });
+          // Newly published blog rows can still load through the existing live client lookup.
+          this.emitFile({ type: "asset", fileName: "blog-fallback.html", source: fallbackHtml(template, "", "Praavi Blog | Praavi Consultants") });
           bundle["index.html"].source = home;
           config.logger.info(`Prerendered ${paths.length} public routes including canonical aliases using published public data.`);
         } finally { await renderer.close(); }

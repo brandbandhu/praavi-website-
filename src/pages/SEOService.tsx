@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
 import ContactForm from "@/components/ContactForm";
 import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 
 const coreCards = [
   {
@@ -111,6 +112,7 @@ const SEOServicePage = () => {
 
       <section className="section-padding bg-card">
         <div className="container-max">
+          <h2 className="sr-only">SEO priorities</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {coreCards.map((card) => (
               <article key={card.title} className="service-card">
@@ -151,6 +153,7 @@ const SEOServicePage = () => {
         </div>
       </section>
 
+      <ServiceAnswers path="/seo-services" />
       <ContactForm />
     </>
   );

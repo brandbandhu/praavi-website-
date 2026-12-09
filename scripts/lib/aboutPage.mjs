@@ -3,6 +3,7 @@ import path from "node:path";
 import { createServer } from "vite";
 import { JSDOM } from "jsdom";
 import { ABOUT_SEO } from "../../src/lib/aboutSeo.mjs";
+import { breadcrumbSchema, SCHEMA_CONTEXT } from "../../src/lib/siteSchema.mjs";
 
 export const isAboutPath = (pathname) => pathname === "/about" || pathname === "/about/";
 
@@ -18,6 +19,12 @@ export const aboutHtml = (template, markup) => {
     canonical.rel = "canonical";
     canonical.href = ABOUT_SEO.canonicalUrl;
     document.head.appendChild(canonical);
+    document.getElementById("seo-json-ld")?.remove();
+    const schema = document.createElement("script");
+    schema.id = "seo-json-ld";
+    schema.type = "application/ld+json";
+    schema.textContent = JSON.stringify({ "@context": SCHEMA_CONTEXT, "@graph": [breadcrumbSchema(ABOUT_SEO.canonicalPath)] });
+    document.head.appendChild(schema);
     for (const [attribute, key, value] of [
       ["name", "description", ABOUT_SEO.description],
       ["property", "og:title", ABOUT_SEO.title],

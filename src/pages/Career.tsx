@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import SeoHead from "@/components/SeoHead";
+import PageBreadcrumbs from "@/components/PageBreadcrumbs";
 import { fetchJobs, submitJobApplication, type JobPost } from "@/lib/careerApi";
 
 const whyJoin = [
@@ -128,6 +129,7 @@ const CareerPage = () => {
 
       <section className="page-hero min-h-[520px]">
         <div className="relative z-10 container-max px-4 sm:px-6 lg:px-8 text-center">
+          <PageBreadcrumbs path="/career" />
           <p className="text-xs sm:text-sm text-muted-foreground uppercase tracking-[0.2em] mb-4">
             Careers at Praavi
           </p>

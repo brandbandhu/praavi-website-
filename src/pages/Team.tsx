@@ -3,6 +3,7 @@ import { CheckCircle2, ShieldCheck, Users } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import ContactForm from "@/components/ContactForm";
 import SeoHead from "@/components/SeoHead";
+import { teamPeople } from "@/lib/aeo";
 import founderImage from "@/assets/founders/founder .png";
 import ceoImage from "@/assets/founders/CEO.png";
 
@@ -18,6 +19,7 @@ const ceoPoints = [
   "Reviews campaign quality, lead flow, and conversion opportunities before scale.",
   "Keeps delivery focused on speed, accountability, and client-visible progress.",
 ];
+const [founder, ceo] = teamPeople;
 
 const TeamPage = () => (
   <>
@@ -36,6 +38,7 @@ const TeamPage = () => (
       <div className="container-max">
         <div className="space-y-8 mb-14">
           <motion.article
+            id={founder.id}
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -44,11 +47,11 @@ const TeamPage = () => (
           >
             <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-8 items-center">
               <div className="h-[460px] lg:h-[620px] rounded-xl border border-border bg-secondary/60 overflow-hidden">
-                <img src={founderImage} alt="Praavi Consultants founder" className="w-full h-full object-cover object-[center_18%]" />
+                <img src={founderImage} alt={`${founder.name}, founder of Praavi Consultants`} className="w-full h-full object-cover object-[center_18%]" />
               </div>
               <div>
-                <p className="text-sm text-primary font-semibold mb-2">Founder</p>
-                <p className="font-display text-xl sm:text-2xl font-semibold mb-2">Malhar Pandey</p>
+                <p className="text-sm text-primary font-semibold mb-2">{founder.jobTitle}</p>
+                <p className="font-display text-xl sm:text-2xl font-semibold mb-2">{founder.name}</p>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold mb-4">Founder-Led Strategy, Built on Trust</h2>
                 <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-6">
                   Praavi's founder works closely on business discovery, brand positioning, website direction, and
@@ -67,6 +70,7 @@ const TeamPage = () => (
           </motion.article>
 
           <motion.article
+            id={ceo.id}
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -75,8 +79,8 @@ const TeamPage = () => (
           >
             <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-8 items-center">
               <div className="order-2 lg:order-1">
-                <p className="text-sm text-primary font-semibold mb-2">CEO</p>
-                <p className="font-display text-xl sm:text-2xl font-semibold mb-2">Pooja Pandey</p>
+                <p className="text-sm text-primary font-semibold mb-2">{ceo.jobTitle}</p>
+                <p className="font-display text-xl sm:text-2xl font-semibold mb-2">{ceo.name}</p>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold mb-4">Execution Leadership That Keeps Growth Moving</h2>
                 <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-6">
                   The CEO leads daily delivery, coordinates specialist teams, and keeps every project focused on
@@ -92,7 +96,7 @@ const TeamPage = () => (
                 </div>
               </div>
               <div className="order-1 lg:order-2 h-[460px] lg:h-[620px] rounded-xl border border-border bg-secondary/60 overflow-hidden">
-                <img src={ceoImage} alt="Praavi Consultants CEO" className="w-full h-full object-cover object-[center_18%]" />
+                <img src={ceoImage} alt={`${ceo.name}, CEO of Praavi Consultants`} className="w-full h-full object-cover object-[center_18%]" />
               </div>
             </div>
           </motion.article>

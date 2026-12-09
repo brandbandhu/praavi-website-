@@ -5,9 +5,10 @@ import { createClient } from "@supabase/supabase-js";
 import { JSDOM } from "jsdom";
 import { resolveSupabaseConfig } from "../../src/lib/supabaseConfig.mjs";
 import { blogEntry, checkIndexableEntries, fetchAllPublishedBlogs, SITE_URL } from "./sitemap.mjs";
-import { builtAssetMarkup, builtAssetUrl } from "./aboutPage.mjs";
+import { builtAssetMarkup } from "./aboutPage.mjs";
+import { blogSlugFromPath } from "../../src/lib/publishedBlogRoute.mjs";
 
-export const blogSlugFromPath = (pathname) => pathname.match(/^\/blog\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/)?.[1];
+export { blogSlugFromPath };
 const safeJson = (value) => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
 // Compare the fresh complete dataset to the sitemap from this build. Never
@@ -128,8 +129,6 @@ export const blogPagesPlugin = () => {
           for (const row of selected) {
             const rendered = renderBlogRow(row);
             rendered.markup = builtAssetMarkup(rendered.markup, bundle);
-            const logo = rendered.schema.publisher?.logo;
-            if (logo?.url && new URL(logo.url).pathname.startsWith("/src/assets/")) logo.url = SITE_URL + builtAssetUrl(new URL(logo.url).pathname, bundle);
             this.emitFile({ type: "asset", fileName: `blog/${row.slug}.html`, source: blogHtml(String(template.source), rendered) });
           }
           config.logger.info(`Prerendered ${selected.length} complete published, indexable blog articles.`);

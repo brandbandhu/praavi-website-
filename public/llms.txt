@@ -1,0 +1,35 @@
+# Praavi Consultants
+
+> Praavi Consultants is a digital marketing and website development agency based in Loni Kalbhor, Pune, Maharashtra. Its services include business websites, Shopify development, SEO, Google Ads, social media marketing, graphic design and workflow automation.
+
+Canonical website: https://www.praaviconsultants.in/
+
+## Company
+
+- [About Praavi Consultants](https://www.praaviconsultants.in/about): Company overview and services.
+- [Team](https://www.praaviconsultants.in/team): Founder and delivery leadership.
+- [Contact Praavi Consultants](https://www.praaviconsultants.in/contact): Public office address, telephone and email.
+
+## Services
+
+- [Digital marketing services](https://www.praaviconsultants.in/services/digital-marketing): Campaign planning and channel management.
+- [Website development](https://www.praaviconsultants.in/website-development): Business websites, project scope and maintenance considerations.
+- [SEO services](https://www.praaviconsultants.in/seo-services): Technical, local, content and ecommerce SEO.
+- [Google Ads services](https://www.praaviconsultants.in/services/google-ads): Campaign types, budget and conversion measurement.
+- [Social media marketing](https://www.praaviconsultants.in/social-media-marketing): Content planning, creative production and social reporting.
+- [Graphic design](https://www.praaviconsultants.in/services/graphic-design): Branding, digital and print design.
+- [Shopify development](https://www.praaviconsultants.in/services/shopify-development): Store setup, customization and migration.
+- [AI and workflow automation](https://www.praaviconsultants.in/ai-solutions): Chatbots, enquiry routing and CRM automation.
+
+## Project examples
+
+- [Portfolio](https://www.praaviconsultants.in/portfolio): Published projects and industry filters.
+- [Case studies](https://www.praaviconsultants.in/case-studies): Business requirements, delivery details and selected project outcomes.
+- [Transvolt Engineering website](https://www.praaviconsultants.in/case-studies/transvolt-engineering-website): Industrial product and capability information.
+- [ABK Ambika Jewellers catalogue website](https://www.praaviconsultants.in/case-studies/ambika-jewellers-catalogue-website): Public jewellery collections and contact journey.
+
+## Business guides
+
+- [Website development costs in Pune](https://www.praaviconsultants.in/blog/how-much-does-website-development-cost-in-pune-in-2027): Published starting points and what to compare in a quote.
+- [SEO or Google Ads for Pune businesses](https://www.praaviconsultants.in/blog/seo-vs-google-ads-what-should-pune-businesses-choose): Practical channel choices and how to measure enquiries.
+- [Business website maintenance checklist](https://www.praaviconsultants.in/blog/website-maintenance-checklist-for-business-owners): Checks for backups, forms, accessibility and performance.

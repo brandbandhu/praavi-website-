@@ -1,8 +1,14 @@
 export const PREFERRED_ORIGIN = "https://www.praaviconsultants.in";
+export const PUBLIC_ALIASES = {
+  "/services/website-development": "/website-development",
+  "/services/seo": "/seo-services",
+  "/services/social-media-management": "/social-media-marketing",
+  "/services/social-media-marketing": "/social-media-marketing",
+};
 
 // Match the public router only. APIs, internal tools and assets never enter this
 // normalization path, including GET/HEAD upload endpoints and preflights.
-export const isPublicPagePath = pathname => pathname === "/" || /^\/(?:about|services(?:\/[a-z0-9-]+){0,2}|website-development|seo-services|social-media-marketing|ai-solutions|portfolio|case-studies|team|clients|career|contact|blog(?:\/[a-z0-9-]+)?|industries\/[a-z0-9-]+|pune\/[a-z0-9-]+|june-offer)\/*$/.test(pathname);
+export const isPublicPagePath = pathname => pathname === "/" || /^\/(?:about|services(?:\/[a-z0-9-]+){0,2}|website-development|seo-services|social-media-marketing|ai-solutions|portfolio|case-studies(?:\/[a-z0-9-]+)?|team|clients|career|contact|blog(?:\/[a-z0-9-]+)?|industries\/[a-z0-9-]+|pune\/[a-z0-9-]+|june-offer)\/*$/.test(pathname);
 
 export const publicRedirect = (requestUrl, method = "GET") => {
   if (!["GET", "HEAD"].includes(method)) return null;

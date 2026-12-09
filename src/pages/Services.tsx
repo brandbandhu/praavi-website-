@@ -8,6 +8,7 @@ import {
 import PageHero from "@/components/PageHero";
 import ContactForm from "@/components/ContactForm";
 import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 
 const services = [
   {
@@ -191,6 +192,7 @@ const ServicesPage = () => {
         </div>
       </section>
 
+      <ServiceAnswers path="/services" />
       <ContactForm />
     </>
   );

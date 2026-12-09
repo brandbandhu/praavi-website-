@@ -89,7 +89,11 @@ test("built internal shell is distinct from the public shell and contains no pre
 
 test("Vercel route model returns internal HTML/headers and leaves public routes indexable", async () => {
   const { routes } = JSON.parse(await fs.readFile("vercel.json", "utf8"));
-  const files = new Set(["/internal-app.html", ...internalRoutes.map((route) => "/" + internalHtmlAsset(route))]);
+  const publicFiles = new Map(publicRoutes.map(route => [
+    route,
+    route === "/" ? "/index.html" : route === "/about" || route.startsWith("/blog/") ? `${route}.html` : `/public-pages${route}.html`,
+  ]));
+  const files = new Set(["/internal-app.html", ...internalRoutes.map((route) => "/" + internalHtmlAsset(route)), ...publicFiles.values()]);
   const resolve = (pathname) => {
     const headers = {};
     for (const rule of routes) {
@@ -112,7 +116,7 @@ test("Vercel route model returns internal HTML/headers and leaves public routes 
   for (const route of publicRoutes) {
     const response = resolve(route);
     assert.equal(response.headers["X-Robots-Tag"], undefined, route);
-    assert.equal(response.file, route === "/about" ? "/about.html" : "/", route);
+    assert.equal(response.file, publicFiles.get(route), route);
   }
   assert.equal(resolve("/api/health").file, "/api/index.js");
 });

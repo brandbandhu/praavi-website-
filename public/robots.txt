@@ -1,3 +1,5 @@
+# Googlebot, Bingbot, OAI-SearchBot and PerplexityBot inherit this group.
+# Search access and model training are separate policies.
 User-agent: *
 Allow: /
 

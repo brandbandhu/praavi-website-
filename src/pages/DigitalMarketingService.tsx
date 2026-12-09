@@ -1,4 +1,5 @@
 import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 import { BarChart3, Gauge, Globe2, Megaphone, Search, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
@@ -172,6 +173,7 @@ const DigitalMarketingServicePage = () => {
         </div>
       </section>
 
+      <ServiceAnswers path="/services/digital-marketing" />
       <ContactForm />
     </>
   );

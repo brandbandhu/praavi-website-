@@ -1,50 +1,11 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles, Code, Palette, TrendingUp, Layers, Zap, BarChart3, Search, Monitor, Megaphone, Smartphone, PenTool, ShoppingCart, ChevronRight, Play, AppWindow, Rocket, Paintbrush, Share2, Youtube, MessageCircle, Repeat, ShoppingBag, FileCode2, LayoutTemplate, Store, Globe, Wrench, FileText, MapPin, ScanSearch, Brush, Package, Building2, Plane, HeartPulse, GraduationCap, Clapperboard, Landmark, HandHeart, Truck, Factory, Wallet, Clock3, Car, Gamepad2, UtensilsCrossed, Scale, Trophy, Dumbbell, KeyRound, Bot, Database, Server, IndianRupee } from "lucide-react";
-import heroBackground from "@/assets/baner new.jpg";
+import { Sparkles, Code, Palette, TrendingUp, Layers, Zap, BarChart3, Search, Monitor, Megaphone, Smartphone, PenTool, ShoppingCart, ChevronRight, Play, AppWindow, Rocket, Paintbrush, Share2, Youtube, MessageCircle, Repeat, ShoppingBag, FileCode2, LayoutTemplate, Store, Globe, Wrench, FileText, MapPin, ScanSearch, Brush, Package, Building2, Plane, HeartPulse, GraduationCap, Clapperboard, Landmark, HandHeart, Truck, Factory, Wallet, Clock3, Car, Gamepad2, UtensilsCrossed, Scale, Trophy, Dumbbell, KeyRound, Bot, Database, Server, IndianRupee } from "lucide-react";
 import ContactForm from "@/components/ContactForm";
 import SeoHead from "@/components/SeoHead";
-
-/* ---- Hero ---- */
-const Hero = () => (
-  <section className="relative isolate overflow-hidden bg-black px-4 py-16 text-center sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-      <img src={heroBackground} alt="" fetchPriority="high" className="h-full w-full object-cover object-bottom" />
-      <div className="absolute inset-0 bg-black/20" />
-    </div>
-    <div className="container-max">
-      <div className="mx-auto max-w-4xl">
-        <h1 className="text-balance text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl xl:text-6xl">
-          Digital Marketing Agency in Pune
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-foreground/90 sm:text-base">
-          We Build Websites, Generate Leads &amp; Scale Businesses. From our Loni Kalbhor base, we help businesses across Pune
-          connect website development, SEO, Google Ads and social media marketing around their goals.
-        </p>
-        <Link
-          to="/contact"
-          className="gradient-bg mt-7 inline-flex items-center gap-2 rounded-xl px-8 py-3.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          Get Free Strategy Call <ArrowRight size={18} />
-        </Link>
-      </div>
-
-      <div className="mx-auto mt-8 grid max-w-lg grid-cols-3 gap-2 sm:gap-3 lg:mt-9">
-        {[
-          ["150+", "Clients"],
-          ["500+", "Projects"],
-          ["98%", "Retention"],
-        ].map(([value, label]) => (
-          <div key={label} className="rounded-xl border border-white/15 bg-black/60 px-2 py-3 sm:px-4">
-            <div className="font-display text-2xl sm:text-3xl font-bold gradient-text-orange">{value}</div>
-            <div className="mt-1 text-xs text-foreground/75">{label}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-);
+import { ServiceAnswers } from "@/components/FaqSection";
+import { websitePrices } from "@/lib/primaryAnswers";
 
 /* ---- Service Tabs (like Promfly) ---- */
 const serviceTabs = [
@@ -177,7 +138,7 @@ const ServiceTabsSection = () => {
                   {serviceTabs[active].label}
                 </h3>
                 <Link to="/services" className="text-sm text-primary hover:underline flex items-center gap-1">
-                  View All <ChevronRight size={14} />
+                  View all services <ChevronRight size={14} aria-hidden="true" />
                 </Link>
               </div>
             );
@@ -374,7 +335,7 @@ const ClientLogoWall = () => {
   const logos = [...clientLogos, ...clientLogos];
 
   return (
-    <section className="py-12 border-y border-border bg-card/70 overflow-hidden">
+    <section id="home-clients" className="scroll-mt-[65px] sm:scroll-mt-[73px] py-12 border-y border-border bg-card overflow-hidden">
       <div className="container-max px-4 sm:px-6 lg:px-8 mb-6">
         <div className="flex items-center justify-between gap-4">
           <h2 className="font-display text-2xl sm:text-3xl font-bold">Brands That Trust Praavi</h2>
@@ -455,11 +416,6 @@ const TechStackSection = () => {
 };
 
 const PricingSection = () => {
-  const packages = [
-    ["Starter", "₹15,000+", "Website package for small businesses and landing pages."],
-    ["Business", "₹35,000+", "Growth website with SEO structure, analytics, and lead forms."],
-    ["Enterprise", "Custom", "Advanced web, ecommerce, CRM, automation, and marketing systems."],
-  ];
   const marketing = ["SEO Packages", "Google Ads Packages", "Social Media Packages"];
 
   return (
@@ -470,7 +426,7 @@ const PricingSection = () => {
           <h2 className="font-display text-3xl sm:text-4xl font-bold mt-3">Pricing That Helps You Plan</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {packages.map(([name, price, desc]) => (
+          {websitePrices.map(([name, price, desc]) => (
             <article key={name} className="service-card">
               <IndianRupee size={24} className="text-primary mb-4" />
               <h3 className="font-display text-xl font-bold">{name}</h3>
@@ -606,40 +562,13 @@ const LocalSeoContentSection = () => {
 
 /* ---- Page ---- */
 const Index = () => {
-  const localBusinessSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Praavi Consultants",
-    url: "https://www.praaviconsultants.in",
-    image: "https://www.praaviconsultants.in/favicon.png",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "1st Floor, Anand Complex, Solapur - Pune Hwy, near Ambika Jewellers, Loni Kalbhor",
-      addressLocality: "Pune",
-      addressRegion: "Maharashtra",
-      postalCode: "412201",
-      addressCountry: "IN",
-    },
-    areaServed: ["Loni Kalbhor", "Hadapsar", "Manjri", "Uruli Kanchan", "Pune"],
-    knowsAbout: [
-      "Digital Marketing",
-      "Website Development",
-      "SEO Services",
-      "Google Ads",
-      "Social Media Marketing",
-    ],
-    telephone: "+91-9699369117",
-  };
-
   return (
     <>
     <SeoHead
       title="Digital Marketing Agency in Pune | Praavi Consultants"
       description="Praavi Consultants helps Pune businesses with website development, SEO, Google Ads and social media marketing. Explore our services and discuss your goals."
         canonicalPath="/"
-        schema={localBusinessSchema}
       />
-      <Hero />
       <ClientLogoWall />
       <ServiceTabsSection />
       <LocalSeoContentSection />
@@ -649,6 +578,7 @@ const Index = () => {
       <PricingSection />
       {/* <VideoTestimonialsSection /> */}
       <WhyChooseUs />
+      <ServiceAnswers path="/" />
       <ContactForm />
     </>
   );

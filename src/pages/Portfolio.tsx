@@ -3,8 +3,10 @@ import { usePublicData } from "@/lib/publicPrerender";
 import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, TrendingUp, Users } from "lucide-react";
-import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
+import DirectAnswer from "@/components/DirectAnswer";
+import { Link } from "react-router-dom";
+import { caseStudyPath, portfolioCaseStudy } from "@/lib/publicCaseStudies.mjs";
 import { getPortfolioIndustries, portfolioIndustryLabels } from "@/lib/portfolioIndustries";
 import type { PortfolioItem } from "@/lib/portfolioStore";
 import { fetchPublishedPortfolioItems } from "@/lib/contentApi";
@@ -18,7 +20,11 @@ const PortfolioPage = () => {
   const [projects, setProjects] = useState<PortfolioItem[]>(usePublicData().portfolio ?? []);
   const [selectedIndustry, setSelectedIndustry] = useState(allProjects);
 
-  const categorizedProjects = projects.map((project) => ({ project, industries: getPortfolioIndustries(project) }));
+  const categorizedProjects = projects.map((project) => ({
+    project,
+    industries: getPortfolioIndustries(project),
+    caseStudy: portfolioCaseStudy(project.liveUrl),
+  }));
   const activeIndustries = new Set(categorizedProjects.flatMap(({ industries }) => industries));
   const industryFilters = [allProjects, ...portfolioIndustryLabels.filter((label) => activeIndustries.has(label))];
   const activeFilter = activeIndustries.has(selectedIndustry) ? selectedIndustry : allProjects;
@@ -63,12 +69,11 @@ const PortfolioPage = () => {
         </div>
       </div>
 
-      <div className="container-max px-4 sm:px-6 lg:px-8 pb-6 text-center">
-        <Link to="/case-studies" className="inline-flex items-center gap-2 text-sm text-primary hover:underline">
-          View detailed case studies
-          <ArrowUpRight size={14} />
-        </Link>
-      </div>
+      <DirectAnswer
+        question="What projects can I find in Praavi's portfolio?"
+        answer="The portfolio brings together website, design and marketing projects from Praavi Consultants. Use the industry filters to find examples relevant to your business and open project links where available. The case studies explain how the team approached selected client challenges and what outcomes were reported."
+        link={["/case-studies", "Read detailed project case studies"]}
+      />
 
       <section className="section-padding pt-8" ref={ref}>
         <div className="container-max">
@@ -98,7 +103,7 @@ const PortfolioPage = () => {
             </div>
           )}
           <div id="portfolio-projects" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visibleProjects.map(({ project }, i) => (
+            {visibleProjects.map(({ project, caseStudy }, i) => (
               <motion.article
                 key={project.id}
                 initial={{ opacity: 0, y: 30 }}
@@ -109,7 +114,9 @@ const PortfolioPage = () => {
                 <div className="-mx-6 -mt-6 h-44 mb-6 overflow-hidden">
                   <img
                     src={project.imageUrl}
-                    alt={`${project.title} - website development company in Pune portfolio`}
+                    alt={project.imageUrl === "/placeholder.svg" ? "" : `Website preview for ${project.client}`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -137,10 +144,15 @@ const PortfolioPage = () => {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
                   >
-                    View Work
-                    <ArrowUpRight size={14} />
+                    Visit {project.client} website
+                    <ArrowUpRight size={14} aria-hidden="true" />
                   </a>
                 ) : null}
+                {caseStudy && (
+                  <Link to={caseStudyPath(caseStudy.slug)} className="mt-2 block text-sm text-primary underline underline-offset-4">
+                    Read the {project.client} case study
+                  </Link>
+                )}
               </motion.article>
             ))}
           </div>

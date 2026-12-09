@@ -1,6 +1,7 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import logo from "@/assets/logo.png";
+import { companyAddressText, companyDescription, companyEmail, companyPhones } from "@/lib/siteSchema.mjs";
 
 const Footer = () => {
   return (
@@ -16,12 +17,12 @@ const Footer = () => {
               />
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Premium digital agency crafting high-converting experiences for ambitious brands across India and worldwide.
+              {companyDescription}
             </p>
           </div>
 
           <div>
-            <h4 className="font-display font-semibold mb-4 text-sm uppercase tracking-wider text-accent">Pages</h4>
+            <h2 className="font-display font-semibold mb-4 text-sm uppercase tracking-wider text-accent">Pages</h2>
             <div className="flex flex-col gap-2">
               {[
                 { label: "Home", path: "/" },
@@ -47,7 +48,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <h4 className="font-display font-semibold mb-4 text-sm uppercase tracking-wider text-accent">Services</h4>
+            <h2 className="font-display font-semibold mb-4 text-sm uppercase tracking-wider text-accent">Services</h2>
             <div className="flex flex-col gap-2">
               {[
                 { label: "Web Development", path: "/website-development" },
@@ -76,25 +77,22 @@ const Footer = () => {
           </div>
 
           <div>
-            <h4 className="font-display font-semibold mb-4 text-sm uppercase tracking-wider text-accent">Contact</h4>
+            <h2 className="font-display font-semibold mb-4 text-sm uppercase tracking-wider text-accent">Contact</h2>
             <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <a href={`mailto:${companyEmail}`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                 <Mail size={14} className="text-primary flex-shrink-0" />
-                <span className="break-all">praavi.consultants@gmail.com</span>
-              </div>
-              <a href="tel:+919699369117" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                <Phone size={14} className="text-primary flex-shrink-0" />
-                +91 9699369117
+                <span className="break-all">{companyEmail}</span>
               </a>
-              <a href="tel:+919096829117" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                <Phone size={14} className="text-primary flex-shrink-0" />
-                +91 9096829117
-              </a>
+              {companyPhones.map(phone => (
+                <a key={phone} href={`tel:${phone.replace(/\s/g, "")}`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  <Phone size={14} className="text-primary flex-shrink-0" />
+                  {phone}
+                </a>
+              ))}
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <MapPin size={14} className="text-primary flex-shrink-0" />
                 <span className="break-words">
-                  1st Floor, Anand Complex, Solapur - Pune Hwy, near Ambika Jewellers, Loni Kalbhor, Pune,
-                  Maharashtra 412201
+                  {companyAddressText}
                 </span>
               </div>
             </div>

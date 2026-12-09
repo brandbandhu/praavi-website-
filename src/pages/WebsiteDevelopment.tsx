@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
 import ContactForm from "@/components/ContactForm";
 import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 
 const subServices = [
   { label: "React Development", path: "/services/web-development/react-development" },
@@ -199,6 +200,7 @@ const WebsiteDevelopmentPage = () => {
         </div>
       </section>
 
+      <ServiceAnswers path="/website-development" />
       <ContactForm />
     </>
   );

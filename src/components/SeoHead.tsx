@@ -1,5 +1,7 @@
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useMemo } from "react";
 import { PublicRenderContext } from "@/lib/publicPrerender";
+import { buildPublicSchema } from "@/lib/aeo";
+import { canonicalUrl } from "@/lib/siteSchema.mjs";
 
 export interface SeoHeadProps {
   title: string;
@@ -86,11 +88,15 @@ const upsertCanonical = (href: string) => {
 };
 
 const SeoHead = ({ title, description, canonicalPath = "/", ogTitle, ogDescription, ogType = "website", ogImage, publishedTime, schema }: SeoHeadProps) => {
-  useContext(PublicRenderContext)?.capture?.({ title, description, canonicalPath, ogTitle, ogDescription, ogType, ogImage, publishedTime, schema });
+  const resolvedSchema = useMemo(
+    () => schema ?? (ogType === "website" ? buildPublicSchema(canonicalPath, title, description) : undefined),
+    [schema, ogType, canonicalPath, title, description],
+  );
+  useContext(PublicRenderContext)?.capture?.({ title, description, canonicalPath, ogTitle, ogDescription, ogType, ogImage, publishedTime, schema: resolvedSchema });
   useEffect(() => {
     const defaults = readDefaultSocialMetadata();
     restoreSocialMetadata(defaults);
-    const canonical = `${SITE_URL}${canonicalPath === "/" ? "" : canonicalPath}`;
+    const canonical = canonicalUrl(canonicalPath);
     const image = socialImageUrl(ogImage === undefined ? PREVIEW_IMAGE_URL : ogImage);
     document.title = title;
     upsertMeta("name", "description", description);
@@ -116,11 +122,11 @@ const SeoHead = ({ title, description, canonicalPath = "/", ogTitle, ogDescripti
       existing.remove();
     }
 
-    if (schema) {
+    if (resolvedSchema) {
       const script = document.createElement("script");
       script.id = schemaId;
       script.type = "application/ld+json";
-      script.text = JSON.stringify(schema);
+      script.text = JSON.stringify(resolvedSchema);
       document.head.appendChild(script);
     }
 
@@ -131,7 +137,7 @@ const SeoHead = ({ title, description, canonicalPath = "/", ogTitle, ogDescripti
         current.remove();
       }
     };
-  }, [canonicalPath, description, ogDescription, ogTitle, ogType, ogImage, publishedTime, schema, title]);
+  }, [canonicalPath, description, ogDescription, ogTitle, ogType, ogImage, publishedTime, resolvedSchema, title]);
 
   return null;
 };

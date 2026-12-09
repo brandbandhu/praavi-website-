@@ -1,4 +1,5 @@
 import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 import { BarChart3, CircleDollarSign, Target, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
@@ -105,6 +106,7 @@ const GoogleAdsServicePage = () => {
 
       <section className="section-padding bg-card">
         <div className="container-max">
+          <h2 className="sr-only">Google Ads campaign capabilities</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {coreCards.map((card) => (
               <article key={card.title} className="service-card">
@@ -143,6 +145,7 @@ const GoogleAdsServicePage = () => {
         </div>
       </section>
 
+      <ServiceAnswers path="/services/google-ads" />
       <ContactForm />
     </>
   );

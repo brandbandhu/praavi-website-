@@ -12,7 +12,7 @@ vi.mock("@/lib/contentApi", () => ({ fetchPublishedBlogPostBySlug: mocks.fetchPo
 // Metadata read from an existing published article; no invented modification date.
 const article: BlogPost = {
   id: "fixture",
-  slug: "website-maintenance-checklist-for-business-owners",
+  slug: "maintenance-checklist-fixture",
   title: "Website Maintenance Checklist for Business Owners",
   excerpt: "A well-maintained website ensures better performance, stronger security, improved SEO, and a seamless user experience. Use this comprehensive website maintenance checklist to keep your business website running smoothly all year round.",
   imageUrl: "https://media.praaviconsultants.in/uploads/blogs/1785296780-0d53a5aace0cb44c.webp",
@@ -48,8 +48,8 @@ describe("BlogPosting metadata", () => {
       image: article.imageUrl,
       datePublished: "2026-07-29T03:46:22.697Z",
       mainEntityOfPage: { "@id": `https://www.praaviconsultants.in/blog/${article.slug}` },
-      author: { "@type": "Organization", name: "Praavi Consultants" },
-      publisher: { name: "Praavi Consultants", logo: { "@type": "ImageObject" } },
+      author: { "@id": "https://www.praaviconsultants.in/#organization" },
+      publisher: { "@id": "https://www.praaviconsultants.in/#organization", name: "Praavi Consultants", logo: { "@type": "ImageObject" } },
     });
     expect(schema).not.toHaveProperty("dateModified");
     expect(buildBlogPostingSchema({ ...article, modifiedAt: "2026-07-30T10:20:00+05:30" }))

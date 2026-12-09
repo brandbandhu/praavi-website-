@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
 import ContactForm from "@/components/ContactForm";
 import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 
 const aiServices = [
   { icon: Bot, title: "AI Chatbot Development", desc: "Website chatbots trained for FAQs, service enquiries, lead capture, and appointment booking." },
@@ -62,6 +63,7 @@ const AISolutionsPage = () => (
         </div>
       </div>
     </section>
+    <ServiceAnswers path="/ai-solutions" />
     <ContactForm />
   </>
 );

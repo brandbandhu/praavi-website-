@@ -68,7 +68,7 @@ const ContactForm = () => {
             </p>
 
             <div className="space-y-4">
-              <h4 className="font-display font-semibold text-sm text-accent">Our Services</h4>
+              <h3 className="font-display font-semibold text-sm text-accent">Our Services</h3>
               <div className="flex flex-wrap gap-2">
                 {["Website Development", "SEO", "Google Ads", "Social Media Ads", "Branding"].map((s) => (
                   <span key={s} className="text-xs px-3 py-1.5 rounded-full bg-secondary text-muted-foreground border border-border">
@@ -77,7 +77,7 @@ const ContactForm = () => {
                 ))}
               </div>
 
-              <h4 className="font-display font-semibold text-sm text-accent mt-6">Why Choose Us?</h4>
+              <h3 className="font-display font-semibold text-sm text-accent mt-6">Why Choose Us?</h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>✓ 150+ Satisfied Clients</li>
                 <li>✓ 24/7 Support</li>

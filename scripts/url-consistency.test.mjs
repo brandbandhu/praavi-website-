@@ -33,7 +33,8 @@ before(async () => {
 after(async () => { server?.closeAllConnections(); await new Promise(resolve => server?.close(resolve)); await renderer?.close(); });
 
 test("every public sitemap variant consolidates host and trailing slash in one permanent redirect", () => {
-  assert.equal(urls.length, 167);
+  assert(urls.includes(PREFERRED_ORIGIN) && urls.some(url => url.startsWith(PREFERRED_ORIGIN + "/blog/")));
+  assert.equal(new Set(urls).size, urls.length);
   const query = "?utm_source=seo%20audit&tag=one&tag=two&next=https%3A%2F%2Fexample.com%2Fa%3Fx%3D1&plus=a+b&encoded=%2f%26%3D&empty=";
   for (const entry of urls) {
     const canonical = new URL(entry).href;

@@ -71,21 +71,47 @@ test("CTA labels reach the action they promise without changing contact forms", 
       assert(link, `${pathname}: missing ${label}`);
       assert.equal(link.getAttribute("href"), href);
       assert.equal(d.querySelectorAll("main form").length, 1);
-      if (pathname === "/seo-services") assert(fs.readFileSync("src/pages/Contact.tsx", "utf8").includes("+91 9699369117"), "Call number must match the existing public contact number");
+      if (pathname === "/seo-services") {
+        const contact = priorityDocument("/contact");
+        try {
+          assert(contact.window.document.querySelector(`main a[href="${href}"]`), "Call number must match the existing public contact number");
+        } finally { contact.window.close(); }
+      }
     } finally { dom.window.close(); }
   }
 });
 
 test("priority copy preserves the existing section/card layouts and homepage organization schema", () => {
-  for (const [pathname, sections, cards] of [["/", 11, 12], ["/website-development", 4, 13], ["/seo-services", 5, 12]]) {
+  for (const [pathname, sections, cards] of [["/", 10, 9], ["/website-development", 4, 13], ["/seo-services", 5, 12]]) {
     const dom = priorityDocument(pathname);
     try {
       const d = dom.window.document;
-      assert.equal(d.querySelectorAll("main section").length, sections);
+      assert.equal(d.querySelectorAll("main section:not([data-faq],[data-service-scope])").length, sections);
+      assert.equal(d.querySelectorAll("main section[data-faq]").length, 1);
       assert.equal(d.querySelectorAll("main article.service-card").length, cards);
       if (pathname === "/") {
-        const schema = JSON.parse(d.getElementById("seo-json-ld").textContent);
-        assert.equal(schema["@type"], "Organization");
+        const story = d.querySelector('section[aria-labelledby="shop-story-title"]');
+        const beats = [...story.querySelectorAll("[data-story-chapter]")];
+        assert.equal(beats.length, 13);
+        assert.equal(beats[0].id, "quiet-shop");
+        assert.equal(beats.at(-1).id, "meet-praavi");
+        const dialogue = [...story.querySelectorAll("ol li")];
+        assert.equal(dialogue.length, beats.length);
+        for (const channel of ["Instagram", "Facebook", "website", "Praavi Consultants"]) {
+          assert(dialogue.some(({ textContent }) => textContent.includes(channel)));
+        }
+        const office = story.querySelector("#praavi-office");
+        assert.match(office.querySelector("img").alt, /Praavi Consultants office/);
+        assert(office.querySelector('img[alt="Praavi"]'));
+        assert.equal(office.querySelector('a[href="/contact"]').textContent.trim(), "Get a Free Strategy Call");
+        assert.equal(office.previousElementSibling.querySelector('[data-story-chapter]:last-child').id, "meet-praavi");
+        const clients = d.getElementById("home-clients");
+        const navbar = clients.previousElementSibling;
+        assert.equal(navbar.tagName, "NAV");
+        assert.equal(navbar.previousElementSibling.previousElementSibling, story);
+        const graph = JSON.parse(d.getElementById("seo-json-ld").textContent)["@graph"];
+        const schema = graph.find(node => node["@type"]?.includes("Organization"));
+        assert.deepEqual(schema["@type"], ["Organization", "LocalBusiness"]);
         assert.equal(schema.address.addressLocality, "Pune");
         assert.equal(schema.telephone, "+91-9699369117");
         assert(!schema.review && !schema.aggregateRating);
@@ -124,7 +150,7 @@ test("all public router pages have unique initial titles, descriptions, H1s, can
       for (const key of ["og:title", "og:description", "og:type", "og:url", "twitter:title", "twitter:description", "twitter:card"]) assert.equal(d.querySelectorAll(`meta[property="${key}"],meta[name="${key}"]`).length, 1, `${pathname}: ${key}`);
       assert.equal(d.querySelector('meta[property="og:type"]').content, "website");
       assert(!d.querySelector('meta[name="twitter:site"]'));
-      assert(!d.querySelector('script[type="application/ld+json"]') || pathname === "/");
+      assert.equal(d.querySelectorAll('script[type="application/ld+json"]').length, 1);
     } finally { dom.window.close(); }
   }
 });

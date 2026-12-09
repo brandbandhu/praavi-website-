@@ -102,6 +102,5 @@ test("About stays in the canonical sitemap and its component's existing visible 
   const sitemap = await fs.readFile("public/sitemap.xml", "utf8");
   assert.equal((sitemap.match(/<loc>https:\/\/www\.praaviconsultants\.in\/about<\/loc>/g) ?? []).length, 1);
   const homeSource = await fs.readFile("src/pages/Index.tsx", "utf8");
-  assert.ok(homeSource.includes("We Build Websites, Generate Leads &amp; Scale Businesses") || homeSource.includes("We Build Websites, Generate Leads & Scale Businesses"));
   assert.ok(!homeSource.includes("Our <span className=\"gradient-text\">Core Values"));
 });

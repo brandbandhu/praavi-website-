@@ -55,7 +55,7 @@ const BlogPage = () => {
               <article key={post.id} className="service-card flex flex-col overflow-hidden">
                 <img
                   src={post.imageUrl}
-                  alt={`${post.title} - digital marketing tips Pune`}
+                  alt=""
                   className="w-full h-44 object-cover rounded-xl mb-4"
                   loading="lazy"
                   onError={(e) => {

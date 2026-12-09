@@ -1,55 +1,50 @@
 import type { BlogPost } from "@/lib/blogStore";
-import logoUrl from "@/assets/logo.png";
-
-const SITE_URL = "https://www.praaviconsultants.in";
+import { editorialDate, sourceDate } from "./blogEditorial.mjs";
+import { getBlogEditorial } from "./blogAnswers";
+import { PREFERRED_ORIGIN } from "./publicUrl.mjs";
+import { breadcrumbSchema, canonicalUrl, companyLogo, companyName, faqPageSchema, organizationId, SCHEMA_CONTEXT, websiteId } from "./siteSchema.mjs";
 
 const absoluteHttpUrl = (value: string): string | undefined => {
   try {
-    const url = new URL(value, SITE_URL);
+    const url = new URL(value, PREFERRED_ORIGIN);
     return ["https:", "http:"].includes(url.protocol) ? url.href : undefined;
   } catch {
     return undefined;
   }
 };
 
-// Accept only source ISO dates, never formatted UI dates or generated fallbacks.
-const isoDate = (value?: string | null): string | undefined => {
-  if (!value || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value)) {
-    return undefined;
-  }
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return undefined;
-  const calendarDate = value.slice(0, 10);
-  if (new Date(`${calendarDate}T00:00:00Z`).toISOString().slice(0, 10) !== calendarDate) return undefined;
-  return value.length === 10 ? value : date.toISOString();
-};
-
 export const buildBlogPostingSchema = (post: BlogPost): Record<string, unknown> => {
-  const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
-  const datePublished = isoDate(post.publishedAt);
-  const dateModified = isoDate(post.modifiedAt);
+  const path = `/blog/${post.slug}`;
+  const url = canonicalUrl(path);
+  const datePublished = sourceDate(post.publishedAt);
+  const dateModified = editorialDate(post.slug, post.publishedAt, post.modifiedAt) ?? sourceDate(post.modifiedAt);
+  const questions = getBlogEditorial(post)?.questions;
   const image = post.imageUrl && post.imageUrl !== "/placeholder.svg"
     ? absoluteHttpUrl(post.imageUrl)
     : undefined;
 
   return {
-    "@context": "https://schema.org",
+    "@context": SCHEMA_CONTEXT,
     "@type": "BlogPosting",
-    "@id": `${canonicalUrl}#blogposting`,
+    "@id": `${url}#blogposting`,
     headline: post.title,
     description: post.excerpt,
-    mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
-    url: canonicalUrl,
+    mainEntityOfPage: {
+      ...(questions ? faqPageSchema(path, questions) : { "@type": "WebPage", "@id": url, isPartOf: { "@id": websiteId } }),
+      breadcrumb: breadcrumbSchema(path, post.title),
+    },
+    url,
     ...(image ? { image } : {}),
     ...(datePublished ? { datePublished } : {}),
     ...(dateModified ? { dateModified } : {}),
     // Organization authorship for existing articles was confirmed by the owner.
-    author: { "@type": "Organization", name: "Praavi Consultants", url: SITE_URL },
+    author: { "@id": organizationId },
     publisher: {
       "@type": "Organization",
-      name: "Praavi Consultants",
-      url: SITE_URL,
-      logo: { "@type": "ImageObject", url: absoluteHttpUrl(logoUrl) },
+      "@id": organizationId,
+      name: companyName,
+      url: canonicalUrl("/"),
+      logo: companyLogo,
     },
   };
 };

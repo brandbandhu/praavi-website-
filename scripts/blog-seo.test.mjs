@@ -7,6 +7,7 @@ import { createServer, preview } from "vite";
 import { JSDOM } from "jsdom";
 import { blogHtml, blogPagesPlugin, blogSlugFromPath, selectBlogRows } from "./lib/blogPages.mjs";
 import { blogEntry, buildSitemapXml, SITE_URL } from "./lib/sitemap.mjs";
+import { blogFallbackStatus } from "../src/lib/publishedBlogRoute.mjs";
 
 const slugs = ["facebook-vs-instagram-ads-which-one-works-better", "how-to-create-viral-content-on-instagram-reels", "how-to-choose-the-perfect-domain-name-for-your-business"];
 const titles = ["Facebook vs Instagram Ads: Which One Works Better?", "How to Create Viral Content on Instagram Reels", "How to Choose the Perfect Domain Name for Your Business"];
@@ -50,7 +51,7 @@ const inspect = (html, row) => {
     assert.equal(schema.headline, row.title);
     assert.equal(schema.mainEntityOfPage["@id"], `${SITE_URL}/blog/${row.slug}`);
     assert.equal(schema.datePublished, row.published_at);
-    assert.equal(schema.author.name, "Praavi Consultants");
+    assert.equal(schema.author["@id"], schema.publisher["@id"]);
     assert.equal(schema.publisher.name, "Praavi Consultants");
     assert.equal(schema.dateModified, undefined);
     for (const key of ["og:type", "og:title", "og:description", "og:url", "og:image"]) assert.equal(d.querySelectorAll(`meta[property="${key}"]`).length, 1);
@@ -118,9 +119,27 @@ test("Vercel checks for generated article files and preserves fallback/API/About
     }
   };
   for (const row of rows) { assert.equal(resolve("/blog/" + row.slug).destination, `/blog/${row.slug}.html`); assert.equal(resolve("/blog/" + row.slug + "/").check, true); }
-  assert.equal(resolve("/blog/not-an-existing-post").destination, "/");
+  assert.equal(resolve("/blog/not-an-existing-post").destination, "/api/public-blog-fallback.js?slug=not-an-existing-post");
+  assert.equal(resolve("/blog/not-an-existing-post").headers["X-Robots-Tag"], "noindex, follow");
+  assert.equal(resolve("/services/not-an-existing-service").status, 404);
   assert.equal(resolve("/api/health").destination, "/api/index.js");
   assert.equal(resolve("/about").destination, "/about.html");
+});
+
+test("missing build artifacts check only the public published slug and distinguish absent and unavailable", async () => {
+  const slug = "published-since-build";
+  const env = { VITE_SUPABASE_URL: "https://public.example", VITE_SUPABASE_ANON_KEY: "fixture-key" };
+  const lookup = rows => async (endpoint, options) => {
+    assert.equal(endpoint.origin, "https://public.example");
+    assert.equal(endpoint.pathname, "/rest/v1/blog_posts");
+    assert.deepEqual(Object.fromEntries(endpoint.searchParams), { select: "slug", status: "eq.published", slug: `eq.${slug}`, limit: "1" });
+    assert.equal(options.redirect, "error");
+    return Response.json(rows);
+  };
+  assert.equal(await blogFallbackStatus(slug, env, lookup([{ slug }])), 200);
+  assert.equal(await blogFallbackStatus(slug, env, lookup([])), 404);
+  assert.equal(await blogFallbackStatus(slug, env, async () => new Response(null, { status: 502 })), 503);
+  assert.equal(await blogFallbackStatus("slug/invalid", env, () => { throw new Error("Must not fetch"); }), 404);
 });
 test("all three real article URLs remain in the production sitemap", async () => {
   const xml = await fs.readFile("public/sitemap.xml", "utf8");

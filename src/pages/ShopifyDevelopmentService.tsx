@@ -1,4 +1,5 @@
 import SeoHead from "@/components/SeoHead";
+import { ServiceAnswers } from "@/components/FaqSection";
 import { CheckCircle2, ShoppingBag, Store, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageHero from "@/components/PageHero";
@@ -164,6 +165,7 @@ const ShopifyDevelopmentServicePage = () => {
         </div>
       </section>
 
+      <ServiceAnswers path="/services/shopify-development" />
       <ContactForm />
     </>
   );

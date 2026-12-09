@@ -26,6 +26,7 @@ import FacebookAdsService from "./pages/FacebookAdsService";
 import SubServicePage from "./pages/SubServicePage";
 import Portfolio from "./pages/Portfolio";
 import CaseStudies from "./pages/CaseStudies";
+import ProjectCaseStudy from "./pages/ProjectCaseStudy";
 import Clients from "./pages/Clients";
 import About from "./pages/About";
 import Team from "./pages/Team";
@@ -36,6 +37,9 @@ import Career from "./pages/Career";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import Contact from "./pages/Contact";
+import NotFound from "./pages/NotFound";
+
+export const renderNotFound = () => renderToString(<main><NotFound /></main>);
 export const loadPublicData = async () => {
   const [blogs, portfolio, clients, caseStudies, jobs] = await Promise.all([fetchPublishedBlogPosts(), fetchPublishedPortfolioItems(), fetchActiveClients(), fetchPublishedCaseStudies(), fetchJobs()]);
   return { blogs, portfolio, clients, caseStudies, jobs };
@@ -66,6 +70,7 @@ export const renderPublic = (pathname: string, data: PublicData = {}) => {
     <Route path="/services/:categorySlug/:serviceSlug" element={<SubServicePage />} />
     <Route path="/portfolio" element={<Portfolio />} />
     <Route path="/case-studies" element={<CaseStudies />} />
+    <Route path="/case-studies/:slug" element={<ProjectCaseStudy />} />
     <Route path="/clients" element={<Clients />} />
     <Route path="/about" element={<About />} />
     <Route path="/team" element={<Team />} />
