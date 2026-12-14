@@ -95,20 +95,35 @@ function reportRows(rows: SnapshotWithGrowth[], client?: Client): FollowerReport
   }));
 }
 
-function downloadFollowersPDF(rows: SnapshotWithGrowth[], client: Client | undefined, month: string) {
+function periodRows(rows: SnapshotWithGrowth[], days: number) {
+  const sorted = [...rows].sort((a, b) => a.snapshot_date.localeCompare(b.snapshot_date));
+  const latest = sorted[sorted.length - 1];
+  if (!latest) return [];
+  const end = new Date(`${latest.snapshot_date}T00:00:00`);
+  const start = new Date(end);
+  start.setDate(start.getDate() - (days - 1));
+  return sorted.filter((row) => {
+    const date = new Date(`${row.snapshot_date}T00:00:00`);
+    return date >= start && date <= end;
+  });
+}
+
+function downloadFollowersPDF(rows: SnapshotWithGrowth[], client: Client | undefined, periodLabel: string) {
   if (!rows.length || !client) return;
+  const sortedRows = [...rows].sort((a, b) => a.snapshot_date.localeCompare(b.snapshot_date));
   const showFacebook = Boolean(client.facebook || rows.some((row) => row.facebook_url || Number(row.facebook_followers || 0) > 0));
-  const first = rows[0]!;
-  const last = rows[rows.length - 1]!;
-  const instagramGrowth = rows.reduce((sum, row) => sum + row.instagram_growth, 0);
-  const facebookGrowth = showFacebook ? rows.reduce((sum, row) => sum + row.facebook_growth, 0) : 0;
+  const first = sortedRows[0]!;
+  const last = sortedRows[sortedRows.length - 1]!;
+  const instagramGrowth = Number(last.instagram_followers || 0) - Number(first.instagram_followers || 0);
+  const facebookGrowth = showFacebook ? Number(last.facebook_followers || 0) - Number(first.facebook_followers || 0) : 0;
   const totalGrowth = instagramGrowth + facebookGrowth;
   const html = `<!doctype html><html><head><title> </title><style>
     @page{size:A4;margin:0}*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;color:#111827;background:#fff}.page{padding:17mm}.top{height:7px;border-radius:999px;background:linear-gradient(90deg,#f97316,#ec4899);margin-bottom:18px}.head{display:flex;justify-content:space-between;gap:24px;border-bottom:1px solid #e5e7eb;padding-bottom:16px}.brand{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#f97316;text-transform:uppercase}h1{margin:5px 0 8px;font-size:28px}.meta{color:#64748b;font-size:12px;line-height:1.6}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.card{border:1px solid #e5e7eb;border-radius:10px;padding:11px;background:#fafafa}.card span{display:block;color:#64748b;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}.card strong{display:block;margin-top:5px;font-size:17px;color:#0f172a}.links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.field{border:1px solid #e5e7eb;border-radius:10px;padding:10px;overflow-wrap:anywhere}.field span{display:block;color:#64748b;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}.field strong{font-size:12px}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#111827;color:#fff;padding:8px 7px;text-align:left;font-size:9px;text-transform:uppercase}td{border:1px solid #e5e7eb;padding:8px 7px}td.num,th.num{text-align:right}.pos{color:#15803d;font-weight:700}.neg{color:#dc2626;font-weight:700}.footer{margin-top:14px;color:#64748b;font-size:11px;text-align:right}
   </style></head><body><main class="page">
     <div class="top"></div>
-    <section class="head"><div><div class="brand">SocialDesk CRM</div><h1>Follower Tracking Report</h1><div class="meta">${esc(businessName(client))}<br/>${esc(monthLabel(month))}</div></div><div class="meta">Generated<br/>${esc(new Date().toLocaleString("en-IN"))}</div></section>
-    <section class="cards"><div class="card"><span>Start Total</span><strong>${esc(num(Number(first.instagram_start_followers || 0) + (showFacebook ? Number(first.facebook_start_followers || 0) : 0)))}</strong></div><div class="card"><span>End Total</span><strong>${esc(num(Number(last.instagram_followers || 0) + (showFacebook ? Number(last.facebook_followers || 0) : 0)))}</strong></div><div class="card"><span>Month Growth</span><strong>${totalGrowth >= 0 ? "+" : ""}${esc(num(totalGrowth))}</strong></div><div class="card"><span>Tracked Days</span><strong>${rows.length}</strong></div></section>
+    <section class="head"><div><div class="brand">SocialDesk CRM</div><h1>Follower Growth Report</h1><div class="meta">${esc(businessName(client))}<br/>${esc(periodLabel)}<br/>${esc(first.snapshot_date)} to ${esc(last.snapshot_date)}</div></div><div class="meta">Generated<br/>${esc(new Date().toLocaleString("en-IN"))}</div></section>
+    <section class="cards"><div class="card"><span>Start Total</span><strong>${esc(num(Number(first.instagram_followers || 0) + (showFacebook ? Number(first.facebook_followers || 0) : 0)))}</strong></div><div class="card"><span>End Total</span><strong>${esc(num(Number(last.instagram_followers || 0) + (showFacebook ? Number(last.facebook_followers || 0) : 0)))}</strong></div><div class="card"><span>${esc(periodLabel)} Growth</span><strong>${totalGrowth >= 0 ? "+" : ""}${esc(num(totalGrowth))}</strong></div><div class="card"><span>Tracked Updates</span><strong>${rows.length}</strong></div></section>
+    <section class="cards"><div class="card"><span>Instagram Growth</span><strong>${instagramGrowth >= 0 ? "+" : ""}${esc(num(instagramGrowth))}</strong></div>${showFacebook ? `<div class="card"><span>Facebook Growth</span><strong>${facebookGrowth >= 0 ? "+" : ""}${esc(num(facebookGrowth))}</strong></div>` : ""}<div class="card"><span>Period Start</span><strong>${esc(first.snapshot_date)}</strong></div><div class="card"><span>Period End</span><strong>${esc(last.snapshot_date)}</strong></div></section>
     <section class="links"><div class="field"><span>Instagram</span><strong>${esc(shortLink(client.instagram))}</strong></div>${showFacebook ? `<div class="field"><span>Facebook</span><strong>${esc(shortLink(client.facebook))}</strong></div>` : ""}</section>
     <table><thead><tr><th>Date</th><th class="num">Instagram</th><th class="num">IG Growth</th>${showFacebook ? `<th class="num">Facebook</th><th class="num">FB Growth</th>` : ""}<th class="num">Total Growth</th><th>Notes</th></tr></thead><tbody>
       ${rows
@@ -156,7 +171,6 @@ export default function FollowersPage() {
     });
   }, [activeClients, snapshots]);
   const lastRow = monthRows[monthRows.length - 1];
-  const firstRow = monthRows[0];
   const latestHistoryRow = historyRows[0];
   const previousHistoryRow = historyRows[1];
   const monthGrowth = monthRows.reduce((sum, row) => sum + row.total_growth, 0);
@@ -216,8 +230,11 @@ export default function FollowersPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="Followers Tracker" subtitle={`Daily follower growth for ${selectedClient ? businessName(selectedClient) : "clients"}.`}>
-        <Button variant="outline" disabled={!monthRows.length || !selectedClient} onClick={() => downloadFollowersPDF(monthRows, selectedClient, month)}>
-          <FileText /> PDF
+        <Button variant="outline" disabled={!historyRows.length || !selectedClient} onClick={() => downloadFollowersPDF(periodRows(historyRows, 7), selectedClient, "Last 1 Week")}>
+          <FileText /> 1 Week PDF
+        </Button>
+        <Button variant="outline" disabled={!historyRows.length || !selectedClient} onClick={() => downloadFollowersPDF(periodRows(historyRows, 30), selectedClient, "Last 1 Month")}>
+          <FileText /> 1 Month PDF
         </Button>
         <Button disabled={!workbookRows.length || !selectedClient} onClick={() => downloadExcel({ "Follower Tracking": workbookRows }, `followers-${businessName(selectedClient).replace(/\s+/g, "-").toLowerCase()}-${month}`)}>
           <Download /> Excel
