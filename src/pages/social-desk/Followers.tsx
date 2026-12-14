@@ -145,8 +145,20 @@ export default function FollowersPage() {
   const monthRows = useMemo(() => {
     return rowsWithGrowth(snapshots.filter((row) => row.client_id === selectedClientId && row.snapshot_date.startsWith(month)));
   }, [month, selectedClientId, snapshots]);
+  const historyRows = useMemo(() => {
+    return rowsWithGrowth(snapshots.filter((row) => row.client_id === selectedClientId)).sort((a, b) => b.snapshot_date.localeCompare(a.snapshot_date));
+  }, [selectedClientId, snapshots]);
+  const allHistoryRows = useMemo(() => {
+    const activeClientIds = new Set(activeClients.map((client) => client.id));
+    return rowsWithGrowth(snapshots.filter((row) => activeClientIds.has(row.client_id))).sort((a, b) => {
+      const dateOrder = b.snapshot_date.localeCompare(a.snapshot_date);
+      return dateOrder || businessName(activeClients.find((client) => client.id === a.client_id)).localeCompare(businessName(activeClients.find((client) => client.id === b.client_id)));
+    });
+  }, [activeClients, snapshots]);
   const lastRow = monthRows[monthRows.length - 1];
   const firstRow = monthRows[0];
+  const latestHistoryRow = historyRows[0];
+  const previousHistoryRow = historyRows[1];
   const monthGrowth = monthRows.reduce((sum, row) => sum + row.total_growth, 0);
   const dailyAverage = monthRows.length ? Math.round(monthGrowth / monthRows.length) : 0;
   const hasFacebook = Boolean(selectedClient?.facebook || monthRows.some((row) => row.facebook_url || Number(row.facebook_followers || 0) > 0));
@@ -232,12 +244,39 @@ export default function FollowersPage() {
         <StatCard label="Daily Average" value={`${dailyAverage >= 0 ? "+" : ""}${num(dailyAverage)}`} icon={TrendingUp} color="violet" hint={monthLabel(month)} />
       </div>
 
-      <Panel title="Daily follower snapshots">
-        {monthRows.length ? (
+      {latestHistoryRow && (
+        <Panel title="Latest follower history">
+          <div className="grid gap-3 text-sm sm:grid-cols-3">
+            <div className="rounded-lg border bg-muted/30 p-3">
+              <div className="text-xs text-muted-foreground">Latest update</div>
+              <div className="mt-1 font-semibold">{latestHistoryRow.snapshot_date}</div>
+              <div className="mt-1 text-muted-foreground">Instagram: {num(latestHistoryRow.instagram_followers)}{hasFacebook ? ` · Facebook: ${num(latestHistoryRow.facebook_followers)}` : ""}</div>
+            </div>
+            <div className="rounded-lg border bg-muted/30 p-3">
+              <div className="text-xs text-muted-foreground">Previous update</div>
+              <div className="mt-1 font-semibold">{previousHistoryRow?.snapshot_date || "No previous update"}</div>
+              <div className="mt-1 text-muted-foreground">
+                {previousHistoryRow ? `Instagram: ${num(previousHistoryRow.instagram_followers)}${hasFacebook ? ` · Facebook: ${num(previousHistoryRow.facebook_followers)}` : ""}` : "Add another snapshot to build history."}
+              </div>
+            </div>
+            <div className="rounded-lg border bg-muted/30 p-3">
+              <div className="text-xs text-muted-foreground">Change since previous update</div>
+              <div className={previousHistoryRow && latestHistoryRow.total_growth < 0 ? "mt-1 font-semibold text-destructive" : "mt-1 font-semibold text-success"}>
+                {previousHistoryRow ? `${latestHistoryRow.total_growth >= 0 ? "+" : ""}${num(latestHistoryRow.total_growth)} followers` : "-"}
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">{historyRows.length} total updates recorded</div>
+            </div>
+          </div>
+        </Panel>
+      )}
+
+      <Panel title="All clients follower history">
+        {allHistoryRows.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-sm">
               <thead className="border-b text-left text-xs uppercase text-muted-foreground">
                 <tr>
+                  <th className="py-3 pr-4">Business</th>
                   <th className="py-3 pr-4">Date</th>
                   <th className="py-3 pr-4">Current Instagram</th>
                   <th className="py-3 pr-4">IG growth</th>
@@ -250,8 +289,9 @@ export default function FollowersPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {monthRows.map((row) => (
+                {allHistoryRows.map((row) => (
                   <tr key={row.id}>
+                    <td className="py-3 pr-4 font-medium">{businessName(activeClients.find((client) => client.id === row.client_id))}</td>
                     <td className="py-3 pr-4 font-medium">{row.snapshot_date}</td>
                     <td className="py-3 pr-4">{num(row.instagram_followers)}</td>
                     <td className={row.instagram_growth < 0 ? "py-3 pr-4 font-medium text-destructive" : "py-3 pr-4 font-medium text-success"}>
